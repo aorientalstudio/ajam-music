@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>AJAM · إدارة المستخدمين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f4f5f8; --card:#fff; --ink:#17203a; --ink2:#55607a; --mut:#8a93a8; --line:#e4e7ee; --line2:#eef0f5;
+  --navy:#14213d; --navy2:#1f3160; --gold:#c9a227; --gold2:#f6edd0;
+  --ok:#16a34a; --okb:#e7f6ec; --warn:#d97706; --warnb:#fdf2e1; --bad:#dc2626; --badb:#fde9e9; --blk:#475569; --blkb:#eceff3;
+  --info:#2563eb; --infob:#e8effd; --vio:#7c3aed; --viob:#f0e9fd;
+  --r:14px; --sh:0 1px 2px rgba(20,33,61,.05),0 4px 14px rgba(20,33,61,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.ltr{direction:ltr;text-align:left;unicode-bidi:plaintext}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- buttons & inputs ---------- */
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;font-weight:500;white-space:nowrap;transition:.15s}
+.btn:hover{border-color:#c9cfdc;background:#fafbfc}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}.btn.pri:hover{background:var(--navy2)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1b1404;font-weight:600}.btn.gold:hover{filter:brightness(1.05)}
+.btn.danger{color:var(--bad);border-color:#f3c4c4}.btn.danger:hover{background:var(--badb)}
+.btn.dangerf{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent}.btn.ghost:hover{background:var(--line2)}
+.btn.sm{height:30px;padding:0 10px;font-size:13px;border-radius:8px}
+.btn.icon{width:36px;padding:0;justify-content:center}
+.btn.wa{color:#128c4a;border-color:#bfe6cf}.btn.wa:hover{background:#eaf8f0}
+.inp{width:100%;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none;transition:.15s}
+textarea.inp{height:auto;min-height:74px;padding:9px 12px;resize:vertical}
+.inp:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(31,49,96,.12)}
+select.inp{padding:0 10px}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld>label{font-size:12.5px;color:var(--ink2);font-weight:500}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+.hint{color:var(--mut);font-size:12.5px}
+
+/* ---------- auth screens ---------- */
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 600px at 80% -10%,#24376b 0,var(--navy) 55%,#0d1529 100%)}
+.authc{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:30px 28px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.authc .brand{justify-content:center;margin-bottom:6px}
+.authc h1{font-size:20px;margin:10px 0 2px;text-align:center}
+.authc p.d{margin:0 0 20px;text-align:center;color:var(--ink2);font-size:13px}
+.authc form{display:flex;flex-direction:column;gap:14px}
+.authc .btn{height:42px;justify-content:center}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.5px;overflow:hidden;flex:none}
+.logo img{width:100%;height:100%;object-fit:cover}
+.authc .logo{width:64px;height:64px;font-size:17px}
+
+/* ---------- layout ---------- */
+header.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.topin{max-width:1360px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 20px}
+.topin .t{display:flex;flex-direction:column;line-height:1.25}
+.topin .t b{font-size:16px}.topin .t small{color:#aab4cf;font-size:12px}
+.topin .sp{flex:1}
+.topin .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff;height:34px}
+.topin .btn:hover{background:rgba(255,255,255,.16)}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;color:#dfe5f3}
+.who .av{width:30px;height:30px;font-size:12px;background:var(--gold);color:var(--navy)}
+main{max-width:1360px;margin:0 auto;padding:20px}
+
+/* ---------- KPIs ---------- */
+.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);cursor:pointer;transition:.15s;position:relative;overflow:hidden;text-align:right}
+.kpi:hover{transform:translateY(-1px);border-color:#cdd3e0}
+.kpi.on{outline:2px solid var(--navy2);outline-offset:-2px}
+.kpi .l{font-size:12.5px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:26px;font-weight:700;margin-top:4px;line-height:1.1}
+.kpi .s{font-size:12px;color:var(--mut);margin-top:3px}
+.kpi::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--c,var(--navy))}
+.kpi.money{cursor:default}.kpi.money:hover{transform:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--navy));display:inline-block;flex:none}
+
+/* ---------- courses ---------- */
+.courses{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.crs{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px 8px 12px;cursor:pointer;box-shadow:var(--sh);transition:.15s;min-width:150px}
+.crs:hover{border-color:#cdd3e0}
+.crs.on{border-color:var(--navy2);background:#f3f6fd}
+.crs .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:17px;background:var(--cb);flex:none}
+.crs .n{font-weight:600}.crs .c{font-size:12px;color:var(--mut)}
+.crs .bar{height:4px;border-radius:3px;background:var(--line2);margin-top:4px;overflow:hidden;width:90px}
+.crs .bar i{display:block;height:100%;background:var(--ok)}
+
+/* ---------- toolbar ---------- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
+.search{position:relative;flex:1;min-width:200px;max-width:300px}
+.search .inp{padding-inline-start:36px}
+.search svg{position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.seg{display:flex;background:var(--line2);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;height:30px;padding:0 11px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.seg .c{font-size:11.5px;background:rgba(0,0,0,.06);border-radius:10px;padding:0 6px;min-width:20px;text-align:center}
+.tools .sp{flex:1}
+.tools select.inp{width:auto;height:36px}
+
+/* ---------- bulk ---------- */
+.bulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:#f3f6fd;border-bottom:1px solid #d9e2f6}
+.bulk b{margin-inline-end:6px}
+
+/* ---------- table ---------- */
+.tw{overflow:auto}
+table.t{width:100%;border-collapse:collapse;min-width:980px}
+.t th{position:sticky;top:0;background:#fafbfd;font-size:12px;color:var(--ink2);font-weight:600;text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;user-select:none}
+.t th.s{cursor:pointer}.t th.s:hover{color:var(--ink)}
+.t td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.t tr.r{cursor:pointer;transition:background .1s}
+.t tr.r:hover td{background:#fafbfe}
+.t tr.r.sel td{background:#f2f6ff}
+.t tr.r.blk td{color:var(--mut)}
+.chk{width:17px;height:17px;accent-color:var(--navy2);cursor:pointer;margin:0}
+.user{display:flex;align-items:center;gap:10px;min-width:0}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none;background:var(--avb,#e9edf6);color:var(--avc,var(--navy))}
+.user .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.user .u{font-size:12px;color:var(--mut)}
+.online{width:9px;height:9px;border-radius:50%;background:var(--ok);border:2px solid #fff;margin-inline-start:-14px;margin-top:22px;flex:none;box-shadow:0 0 0 1px var(--okb)}
+.tag{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--tb,var(--line2));color:var(--tc,var(--ink2))}
+.tag .dot{width:6px;height:6px;background:currentColor}
+.s-ok{--tb:var(--okb);--tc:var(--ok)} .s-soon{--tb:var(--warnb);--tc:var(--warn)} .s-expired{--tb:var(--badb);--tc:var(--bad)}
+.s-blocked{--tb:var(--blkb);--tc:var(--blk)} .s-none{--tb:var(--infob);--tc:var(--info)} .s-admin{--tb:var(--viob);--tc:var(--vio)}
+.exp{min-width:170px}
+.exp .d{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.exp .d small{color:var(--mut)}
+.exp .pb{height:5px;background:var(--line2);border-radius:3px;margin-top:5px;overflow:hidden}
+.exp .pb i{display:block;height:100%;border-radius:3px;background:var(--pc,var(--ok))}
+.mut{color:var(--mut)}
+.racts{display:flex;gap:6px;justify-content:flex-end;opacity:.55;transition:.15s}
+.t tr.r:hover .racts{opacity:1}
+.empty{padding:60px 20px;text-align:center;color:var(--mut)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:var(--mut);font-size:12.5px;flex-wrap:wrap;gap:8px}
+
+/* ---------- drawer ---------- */
+.scrim{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:40;opacity:0;pointer-events:none;transition:.2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(560px,100vw);background:var(--bg);z-index:41;box-shadow:0 0 40px rgba(0,0,0,.2);transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column}
+[dir=rtl] .drawer{inset-inline-start:auto;left:0}
+.drawer.on{transform:none}
+.dh{background:var(--navy);color:#fff;padding:18px 20px 0}
+.dh .x{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.1);border:0;color:#fff;width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:18px}
+.dh .user .n{font-size:18px;max-width:360px}.dh .user .u{color:#aab4cf}
+.dh .av{width:52px;height:52px;font-size:19px}
+.dh .tags{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 14px}
+.tabs{display:flex;gap:2px}
+.tabs button{border:0;background:transparent;color:#aab4cf;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;font-weight:500}
+.tabs button.on{color:#fff;border-bottom-color:var(--gold)}
+.db{flex:1;overflow:auto;padding:18px 20px 30px;display:flex;flex-direction:column;gap:14px}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.box h3{margin:0 0 12px;font-size:14px;display:flex;align-items:center;gap:8px}
+.box h3 small{color:var(--mut);font-weight:400;font-size:12px}
+.box .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fact{background:var(--bg);border-radius:10px;padding:10px 12px}
+.fact .l{font-size:12px;color:var(--mut)}.fact .v{font-weight:600;margin-top:2px}
+.big{font-size:22px;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px}
+.chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tl{display:flex;flex-direction:column}
+.tl>div{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.tl>div:last-child{border:0}
+.tl time{color:var(--mut);white-space:nowrap;min-width:116px;font-size:12px}
+.prot{display:flex;gap:10px;align-items:flex-start;background:var(--viob);color:#4c1d95;border-radius:12px;padding:12px 14px;font-size:13px}
+.zone{border-color:#f3c4c4}
+.zone h3{color:var(--bad)}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:grid;place-items:center;padding:16px}
+.mcard{background:#fff;border-radius:18px;width:100%;max-width:560px;max-height:calc(100vh - 32px);overflow:auto;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mcard h3{margin:0 0 4px;font-size:18px}
+.mcard p.d{margin:0 0 16px;color:var(--ink2);font-size:13px}
+.mcard .body{display:flex;flex-direction:column;gap:12px}
+.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.cred{background:var(--navy);color:#fff;border-radius:14px;padding:16px;font-size:14px;white-space:pre-wrap;line-height:1.8}
+.cred b{color:var(--gold)}
+details.adv summary{cursor:pointer;color:var(--ink2);font-size:13px}
+.pwrow{display:flex;gap:6px}.pwrow .inp{flex:1}
+
+/* ---------- toast & banners ---------- */
+.toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13.5px;animation:tin .2s ease}
+.toast.bad{background:var(--bad)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.banner{background:var(--warnb);border:1px solid #f5d9a8;color:#7a4a05;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13.5px}
+.loading{padding:50px;text-align:center;color:var(--mut)}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--navy2);border-radius:50%;animation:sp 0.8s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:760px){
+  main{padding:12px}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:8px}.kpi .v{font-size:22px}
+  .topin{padding:10px 12px}.topin .hide-m{display:none}
+  .crs{min-width:0;flex:1 1 140px}
+  table.t{min-width:0}.t thead{display:none}
+  .t tr.r{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;padding:12px;border-bottom:1px solid var(--line2)}
+  .t tr.r td{padding:0;border:0;background:none!important}
+  .t td.c-chk{grid-row:1/3}.t td.c-user{grid-column:2}.t td.c-st{grid-column:3;grid-row:1}
+  .t td.c-crs{grid-column:2}.t td.c-exp{grid-column:2/4}.t td.c-last,.t td.c-dev{display:none}.t td.c-act{grid-column:2/4}
+  .racts{opacity:1;justify-content:flex-start}
+  .row2,.row3,.facts{grid-template-columns:1fr}
+  .search{max-width:none}
+}
+@media print{header.top,.tools,.bulk,.racts,.c-chk,.courses{display:none!important}body{background:#fff}.panel{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+
+<!-- ===================== إعداد أول مرة ===================== -->
+<section class="auth" id="setup" hidden>
+  <div class="authc">
+    <div class="brand"><div class="logo" data-logo>AJAM</div></div>
+    <h1>ربط الصفحة بـ Supabase</h1>
+    <p class="d">مرة وحدة بس على هالجهاز. لو الصفحة مرفوعة جنب <span class="ltr">manage.html</span> بتنربط لحالها.</p>
+    <form id="setupF">
+      <div class="fld"><label for="cu">Project URL</label><input class="inp ltr" id="cu" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false"></div>
+      <div class="fld"><label for="ck">anon public key</label><input class="inp ltr" id="ck" placeholder="eyJhbGciOi..." autocomplete="off" spellcheck="false"></div>
+      <div class="fld"><label for="cd">نطاق الإيميلات</label><input class="inp ltr" id="cd" value="ajam.app" autocomplete="off" spellcheck="false"></div>
+      <div class="hint">Supabase ← Project Settings ← API. المفتاح العام (anon) مش سرّي. ممنوع تحط service_role هون.</div>
+      <div class="err" id="se"></div>
+      <button class="btn pri" type="submit">حفظ ومتابعة</button>
+    </form>
+  </div>
+</section>
+
+<!-- ===================== الدخول ===================== -->
+<section class="auth" id="login" hidden>
+  <div class="authc">
+    <div class="brand"><div class="logo" data-logo>AJAM</div></div>
+    <h1>إدارة المستخدمين</h1>
+    <p class="d">AJAM MUSIC · للإدارة بس</p>
+    <form id="loginF" autocomplete="on">
+      <div class="fld"><label for="lu">اسم المستخدم</label><input class="inp ltr" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+      <div class="fld"><label for="lp">كلمة السر</label><input class="inp ltr" id="lp" type="password" autocomplete="current-password" required></div>
+      <div class="err" id="le"></div>
+      <button class="btn pri" type="submit" id="lb">دخول</button>
+      <button class="btn ghost sm" type="button" id="resetCfg" style="height:28px">تغيير ربط Supabase</button>
+    </form>
+  </div>
+</section>
+
+<!-- ===================== الصفحة ===================== -->
+<div id="app" hidden>
+  <header class="top"><div class="topin">
+    <div class="brand"><div class="logo" data-logo>AJAM</div>
+      <div class="t"><b>إدارة المستخدمين</b><small>AJAM MUSIC · <span class="ltr">v1.25</span></small></div></div>
+    <div class="sp"></div>
+    <a class="btn hide-m" href="manage.html" title="التدريب والتحليلات">📊 لوحة الطلاب</a>
+    <a class="btn hide-m" href="./" title="البرنامج">🎹 البرنامج</a>
+    <button class="btn icon" id="reload" title="تحديث (R)">⟳</button>
+    <div class="who"><div class="av logo" id="meAv">?</div><span class="hide-m" id="meName"></span></div>
+    <button class="btn" id="logout">خروج</button>
+  </div></header>
+
+  <main>
+    <div class="banner" id="sqlBanner" hidden></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="courses" id="courses"></div>
+
+    <div class="panel">
+      <div class="tools">
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="inp" id="q" placeholder="بحث: اسم، يوزر، تلفون…  ( / )" autocomplete="off">
+        </div>
+        <div class="seg" id="seg"></div>
+        <div class="sp"></div>
+        <select class="inp" id="sort" title="ترتيب">
+          <option value="exp">ترتيب: الأقرب للانتهاء</option>
+          <option value="name">ترتيب: الاسم</option>
+          <option value="last">ترتيب: آخر دخول</option>
+          <option value="new">ترتيب: الأحدث</option>
+          <option value="course">ترتيب: الدورة</option>
+        </select>
+        <button class="btn" id="csv" title="تصدير لإكسل">⬇ تصدير</button>
+        <button class="btn gold" id="addBtn">＋ مستخدم جديد</button>
+      </div>
+      <div class="bulk" id="bulk" hidden></div>
+      <div class="tw"><table class="t"><thead><tr>
+        <th style="width:34px"><input type="checkbox" class="chk" id="all" title="تحديد الكل"></th>
+        <th class="s" data-s="name">المستخدم</th><th class="s" data-s="course">الدورة</th>
+        <th class="s" data-s="exp">الاشتراك (תוקף)</th><th>الحالة</th>
+        <th class="s" data-s="last">آخر دخول</th><th>أجهزة</th><th style="text-align:left">إجراءات</th>
+      </tr></thead><tbody id="rows"><tr><td colspan="8" class="loading"><span class="spin"></span></td></tr></tbody></table></div>
+      <div class="foot"><span id="cnt"></span><span id="upd"></span></div>
+    </div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="modal" id="modal" hidden><div class="mcard" id="mcard" role="dialog" aria-modal="true"></div></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   AJAM · إدارة المستخدمين  (v1.25)
+   ما في أسرار بهالملف: المفتاح العام بس، والسيرفر بيفحص إنك مدير بكل عملية.
+   ============================================================ */
+const VER = "v1.25";
+const COURSES = [
+  { k: "أورغ",  ic: "🎹", c: "#2563eb", b: "#e8effd" },
+  { k: "كمان",  ic: "🎻", c: "#b45309", b: "#fdf0df" },
+  { k: "جيتار", ic: "🎸", c: "#7c3aed", b: "#f0e9fd" },
+  { k: "قانون", ic: "🪉", c: "#0f766e", b: "#e0f4f1" },
+  { k: "عود",   ic: "🪕", c: "#be185d", b: "#fce7f1" }
+];
+const CM = Object.fromEntries(COURSES.map(c => [c.k, c]));
+const ST = {
+  ok:      { t: "فعّال",          c: "var(--ok)" },
+  soon:    { t: "بينتهي قريب",    c: "var(--warn)" },
+  expired: { t: "منتهي",          c: "var(--bad)" },
+  blocked: { t: "محظور",          c: "var(--blk)" },
+  none:    { t: "بدون תוקף",      c: "var(--info)" },
+  admin:   { t: "إدارة",          c: "var(--vio)" }
+};
+const SOON_DAYS = 7, IDLE_MIN = 30;
+const CFG_KEY = "ajam_um_cfg", SES_KEY = "ajam_um_ses";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let C = null, S = null, ME = null, ALL = [], TODAY = null, LOADED_AT = 0;
+const UI = { q: "", st: "all", course: "", sort: "exp", sel: new Set(), open: null, tab: "info" };
+
+/* ---------------- تواريخ ---------------- */
+const pad = n => String(n).padStart(2, "0");
+const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const pd = s => { const [y, m, d] = String(s).slice(0, 10).split("-").map(Number); return new Date(y, m - 1, d); };
+const today = () => TODAY ? pd(TODAY) : pd(iso(new Date()));
+const dDays = s => Math.round((pd(s) - today()) / 864e5);
+const addMonths = (s, n) => { const d = pd(s); const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(day, last)); return iso(d); };
+const fmtD = s => { if (!s) return "—"; const d = pd(s); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear(); };
+const fmtDT = s => { if (!s) return "—"; const d = new Date(s); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(2) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+function rel(s) {
+  if (!s) return "ما دخل";
+  const m = (Date.now() - new Date(s)) / 6e4;
+  if (m < 2) return "هلّق"; if (m < 60) return "قبل " + Math.round(m) + " د";
+  const h = m / 60; if (h < 24) return "قبل " + Math.round(h) + " س";
+  const d = Math.round(h / 24); if (d === 1) return "مبارح"; if (d < 30) return "قبل " + d + " يوم";
+  return fmtD(String(s).slice(0, 10));
+}
+function left(s) {
+  if (!s) return { t: "بدون تاريخ انتهاء", c: "var(--info)" };
+  const d = dDays(s);
+  if (d < 0) return { t: "انتهى من " + (-d) + " يوم", c: "var(--bad)" };
+  if (d === 0) return { t: "آخر يوم اليوم", c: "var(--warn)" };
+  if (d <= SOON_DAYS) return { t: "باقي " + d + (d === 1 ? " يوم" : " أيام"), c: "var(--warn)" };
+  return { t: "باقي " + d + " يوم", c: "var(--ok)" };
+}
+const money = n => (Math.round(+n || 0)).toLocaleString("en-US") + " ₪";
+
+/* ---------------- حالة كل مستخدم ---------------- */
+function stOf(p) {
+  if (p.role === "admin") return "admin";
+  if (!p.active) return "blocked";
+  if (!p.until) return "none";
+  const d = dDays(p.until);
+  if (d < 0) return "expired";
+  if (d <= SOON_DAYS) return "soon";
+  return "ok";
+}
+const initials = n => { const w = String(n || "?").trim().split(/\s+/); return (w[0]?.[0] || "?") + (w[1]?.[0] || ""); };
+function avColor(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return `--avb:hsl(${h} 60% 92%);--avc:hsl(${h} 45% 32%)`; }
+
+/* ---------------- Supabase ---------------- */
+async function loadCfg() {
+  // 1) من manage.html اللي جنبها (نفس الموقع) — هيك ما في إشي تعبّيه
+  try {
+    const t = await (await fetch("manage.html", { cache: "no-store" })).text();
+    const m = t.match(/\{\s*"url"\s*:\s*"(https:\/\/[^"]+)"\s*,\s*"key"\s*:\s*"([^"]+)"\s*,\s*"domain"\s*:\s*"([^"]*)"\s*\}/);
+    const lg = t.match(/data:image\/png;base64,[A-Za-z0-9+/=]{200,}/);
+    if (lg) setLogo(lg[0]);
+    if (m) return { url: m[1].replace(/\/+$/, ""), key: m[2], domain: m[3] || "ajam.app", auto: true };
+  } catch (e) {}
+  // 2) من هالجهاز
+  try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || "null"); if (c && c.url && c.key) return c; } catch (e) {}
+  return null;
+}
+function setLogo(src) { document.querySelectorAll("[data-logo]").forEach(el => { el.innerHTML = ""; const i = new Image(); i.src = src; i.alt = "AJAM"; el.appendChild(i); }); }
+
+function saveSes() { try { sessionStorage.setItem(SES_KEY, JSON.stringify(S)); } catch (e) {} }
+async function authCall(grant, body) {
+  const r = await fetch(C.url + "/auth/v1/token?grant_type=" + grant, { method: "POST", headers: { apikey: C.key, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error(j.error_description || j.msg || j.error || "ما زبط");
+  S = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, u: S?.u };
+  saveSes(); return S;
+}
+let refreshing = null;
+function refresh() {
+  if (!S?.rt) return Promise.resolve(false);
+  if (!refreshing) refreshing = authCall("refresh_token", { refresh_token: S.rt }).then(() => true, () => false).finally(() => refreshing = null);
+  return refreshing;
+}
+async function rpc(fn, args) {
+  if (S && Date.now() > S.exp - 60e3) await refresh();
+  const go = () => fetch(C.url + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: C.key, Authorization: "Bearer " + (S?.at || C.key), "Content-Type": "application/json" }, body: JSON.stringify(args || {}) });
+  let r = await go();
+  if (r.status === 401 && await refresh()) r = await go();
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+  if (r.status === 401) { logout("انتهت الجلسة — ادخل من جديد"); throw new Error("انتهت الجلسة"); }
+  if (!r.ok) { const msg = (j && (j.message || j.msg)) || ("HTTP " + r.status); const e = new Error(msg); e.code = j?.code; throw e; }
+  if (j && j.ok === false && j.reason === "role") { logout("هاد الحساب مش حساب إدارة"); throw new Error("مش مدير"); }
+  return j;
+}
+const missingFn = e => /Could not find the function|does not exist|PGRST202|42883/i.test(e.message + " " + (e.code || ""));
+
+/* ---------------- شاشات ---------------- */
+function show(id) { ["setup", "login", "app"].forEach(x => $(x).hidden = x !== id); }
+async function boot() {
+  C = await loadCfg();
+  if (!C) { show("setup"); $("cu").focus(); return; }
+  try { S = JSON.parse(sessionStorage.getItem(SES_KEY) || "null"); } catch (e) { S = null; }
+  if (S?.rt) { try { await enter(); return; } catch (e) {} }
+  show("login"); $("resetCfg").hidden = !!C.auto; $("lu").focus();
+}
+$("setupF").onsubmit = e => {
+  e.preventDefault();
+  const url = $("cu").value.trim().replace(/\/+$/, ""), key = $("ck").value.trim(), domain = $("cd").value.trim().replace(/^@/, "") || "ajam.app";
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) return $("se").textContent = "الرابط لازم يكون متل https://xxxx.supabase.co";
+  if (key.split(".").length !== 3) return $("se").textContent = "المفتاح مش مزبوط";
+  try { const pl = JSON.parse(atob(key.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); if (pl.role === "service_role") return $("se").textContent = "⚠️ هاد مفتاح service_role السرّي! حط مفتاح anon."; } catch (x) {}
+  C = { url, key, domain }; try { localStorage.setItem(CFG_KEY, JSON.stringify(C)); } catch (x) {}
+  show("login"); $("lu").focus();
+};
+$("resetCfg").onclick = () => { try { localStorage.removeItem(CFG_KEY); } catch (e) {} C = null; show("setup"); };
+$("loginF").onsubmit = async e => {
+  e.preventDefault(); $("le").textContent = ""; $("lb").disabled = true;
+  const u = $("lu").value.trim().toLowerCase(), pw = $("lp").value;
+  try {
+    S = { u }; await authCall("password", { email: u.includes("@") ? u : u + "@" + C.domain, password: pw });
+    $("lp").value = ""; await enter();
+  } catch (x) {
+    S = null; sessionStorage.removeItem(SES_KEY);
+    $("le").textContent = /invalid/i.test(x.message) ? "اسم المستخدم أو كلمة السر غلط" : (x.message || "ما زبط");
+  } finally { $("lb").disabled = false; }
+};
+function logout(msg) {
+  const rt = S?.at;
+  if (rt && C) fetch(C.url + "/auth/v1/logout", { method: "POST", headers: { apikey: C.key, Authorization: "Bearer " + rt } }).catch(() => {});
+  S = null; ME = null; ALL = []; sessionStorage.removeItem(SES_KEY); closeDrawer(); closeModal();
+  show("login"); $("resetCfg").hidden = !!C?.auto; $("le").textContent = msg || "";
+}
+$("logout").onclick = () => logout();
+async function enter() {
+  show("app"); await load();
+  ME = ALL.find(p => p.me) || null;
+  if (!ME && !$("sqlBanner").hidden && await rpc("mg_ok").catch(() => false) === true) ME = { u: S.u, name: S.u, role: "admin", me: true };
+  $("meAv").textContent = initials(ME?.name || ME?.u); $("meName").textContent = ME?.name || ME?.u || "";
+  if (!ME || ME.role !== "admin") return logout("هاد الحساب مش حساب إدارة");
+}
+
+/* ---------------- تحميل ---------------- */
+async function load(quiet) {
+  if (!quiet) $("rows").innerHTML = `<tr><td colspan="8" class="loading"><span class="spin"></span></td></tr>`;
+  try {
+    const j = await rpc("um_list");
+    ALL = j.users || []; TODAY = j.today; LOADED_AT = Date.now(); $("sqlBanner").hidden = true;
+  } catch (e) {
+    if (missingFn(e)) { $("sqlBanner").hidden = false; $("sqlBanner").innerHTML = "⚠️ لازم تشغّل <b>11_users.sql</b> بـ Supabase ← SQL Editor مرة وحدة، وبعدين اكبس ⟳."; ALL = []; }
+    else if (S) toast("ما قدرت أحمّل: " + e.message, true);
+    if (!S) throw e;
+  }
+  for (const id of [...UI.sel]) if (!ALL.some(p => p.id === id)) UI.sel.delete(id);
+  render();
+  if (UI.open) { const p = ALL.find(x => x.id === UI.open); p ? renderDrawer(p) : closeDrawer(); }
+}
+$("reload").onclick = () => load();
+
+/* ---------------- الأرقام فوق ---------------- */
+function counts() {
+  const st = ALL.filter(p => p.role !== "admin");
+  const c = { all: st.length, ok: 0, soon: 0, expired: 0, blocked: 0, none: 0, admin: ALL.length - st.length, income: 0, paying: 0 };
+  for (const p of st) {
+    const s = stOf(p); c[s]++;
+    if ((s === "ok" || s === "soon" || s === "none") && p.fee) { c.income += +p.fee; c.paying++; }
+  }
+  return c;
+}
+function renderKpis() {
+  const c = counts();
+  const K = [
+    ["all", "كل الطلاب", c.all, (c.admin ? "+ " + c.admin + " إدارة" : "مسجّلين"), "var(--navy)"],
+    ["ok", "فعّالين", c.ok, "اشتراك ساري", "var(--ok)"],
+    ["soon", "بينتهوا قريب", c.soon, "خلال " + SOON_DAYS + " أيام", "var(--warn)"],
+    ["expired", "منتهي", c.expired, "بدهم تجديد", "var(--bad)"],
+    ["blocked", "محظورين", c.blocked, "ما بيقدروا يدخلوا", "var(--blk)"],
+    ["none", "بدون תוקף", c.none, "حدّدلهم تاريخ", "var(--info)"]
+  ];
+  $("kpis").innerHTML = K.map(([k, l, v, s, col]) => `<button class="kpi${UI.st === k ? " on" : ""}" data-k="${k}" style="--c:${col}">
+      <div class="l"><span class="dot"></span>${l}</div><div class="v num">${v}</div><div class="s">${s}</div></button>`).join("")
+    + `<div class="kpi money" style="--c:var(--gold)" title="مجموع المبلغ الشهري للطلاب الساري اشتراكهم (اللي محطوطلهم مبلغ)">
+      <div class="l"><span class="dot"></span>دخل شهري متوقع</div><div class="v num">${money(c.income)}</div><div class="s">من ${c.paying} طالب محطوط إلهم مبلغ</div></div>`;
+  $("kpis").querySelectorAll("button.kpi").forEach(b => b.onclick = () => { UI.st = UI.st === b.dataset.k && b.dataset.k !== "all" ? "all" : b.dataset.k; render(); });
+}
+function renderCourses() {
+  const st = ALL.filter(p => p.role !== "admin");
+  $("courses").innerHTML = COURSES.map(c => {
+    const list = st.filter(p => p.course === c.k), act = list.filter(p => ["ok", "soon", "none"].includes(stOf(p))).length;
+    const pct = list.length ? Math.round(act / list.length * 100) : 0;
+    return `<button class="crs${UI.course === c.k ? " on" : ""}" data-c="${esc(c.k)}" style="--cb:${c.b}">
+      <span class="ic">${c.ic}</span><span style="text-align:right"><div class="n">${esc(c.k)} <span class="num">· ${list.length}</span></div>
+      <div class="c">${act} فعّال${list.length - act ? " · " + (list.length - act) + " لأ" : ""}</div><div class="bar"><i style="width:${pct}%"></i></div></span></button>`;
+  }).join("");
+  $("courses").querySelectorAll(".crs").forEach(b => b.onclick = () => { UI.course = UI.course === b.dataset.c ? "" : b.dataset.c; render(); });
+}
+function renderSeg() {
+  const c = counts();
+  const segs = [["all", "الكل", c.all + c.admin], ["ok", "فعّال", c.ok], ["soon", "قريب", c.soon], ["expired", "منتهي", c.expired], ["blocked", "محظور", c.blocked], ["none", "بدون תוקף", c.none], ["admin", "إدارة", c.admin]];
+  $("seg").innerHTML = segs.map(([k, t, n]) => `<button data-k="${k}" class="${UI.st === k ? "on" : ""}">${k !== "all" ? `<span class="dot" style="--c:${ST[k].c}"></span>` : ""}${t}<span class="c num">${n}</span></button>`).join("");
+  $("seg").querySelectorAll("button").forEach(b => b.onclick = () => { UI.st = b.dataset.k; render(); });
+}
+
+/* ---------------- الجدول ---------------- */
+function filtered() {
+  const q = UI.q.trim().toLowerCase().replace(/[\s-]/g, "");
+  let L = ALL.filter(p => {
+    const s = stOf(p);
+    if (UI.st === "all") { /* الكل */ } else if (s !== UI.st) return false;
+    if (UI.course && p.course !== UI.course) return false;
+    if (q) { const hay = [p.name, p.u, p.phone, p.parent_phone, p.course, p.plan, p.notes].join(" ").toLowerCase().replace(/[\s-]/g, ""); if (!hay.includes(q)) return false; }
+    return true;
+  });
+  const rank = { expired: 0, soon: 1, none: 2, ok: 3, blocked: 4, admin: 5 };
+  const by = {
+    exp: (a, b) => (rank[stOf(a)] - rank[stOf(b)]) || (a.until && b.until ? a.until.localeCompare(b.until) : a.until ? -1 : b.until ? 1 : 0),
+    name: (a, b) => (a.name || a.u).localeCompare(b.name || b.u, "ar"),
+    last: (a, b) => String(b.last_login || "").localeCompare(String(a.last_login || "")),
+    new: (a, b) => String(b.created || "").localeCompare(String(a.created || "")),
+    course: (a, b) => String(a.course || "ي").localeCompare(String(b.course || "ي"), "ar") || (a.name || "").localeCompare(b.name || "", "ar")
+  };
+  return L.sort(by[UI.sort] || by.exp);
+}
+function expCell(p) {
+  if (p.role === "admin") return `<span class="mut">—</span>`;
+  const l = left(p.until);
+  let pct = 0;
+  if (p.until) { const st = pd(p.started || String(p.created || TODAY).slice(0, 10)), en = pd(p.until), tot = Math.max(1, en - st); pct = Math.max(0, Math.min(100, (today() - st) / tot * 100)); if (dDays(p.until) < 0) pct = 0; }
+  return `<div class="exp"><div class="d"><b class="num">${fmtD(p.until)}</b><small style="color:${l.c}">${l.t}</small></div>
+    ${p.until ? `<div class="pb" style="--pc:${l.c}"><i style="width:${(100 - pct).toFixed(0)}%"></i></div>` : ""}</div>`;
+}
+function stTag(p) { const s = stOf(p); return `<span class="tag s-${s}" ${s === "blocked" && p.block_reason ? `title="${esc(p.block_reason)}"` : ""}><span class="dot"></span>${ST[s].t}</span>`; }
+function crsTag(c) { if (!c) return `<span class="mut">—</span>`; const m = CM[c] || {}; return `<span class="tag" style="--tb:${m.b};--tc:${m.c}">${m.ic || ""} ${esc(c)}</span>`; }
+function render() {
+  renderKpis(); renderCourses(); renderSeg();
+  $("sort").value = UI.sort;
+  const L = filtered();
+  const vis = new Set(L.map(p => p.id));
+  $("rows").innerHTML = L.length ? L.map(p => {
+    const s = stOf(p), adm = p.role === "admin", wa = !adm && (s === "soon" || s === "expired") && (p.phone || p.parent_phone);
+    return `<tr class="r${UI.sel.has(p.id) ? " sel" : ""}${s === "blocked" ? " blk" : ""}" data-id="${p.id}">
+      <td class="c-chk">${adm ? "" : `<input type="checkbox" class="chk" data-chk="${p.id}" ${UI.sel.has(p.id) ? "checked" : ""} aria-label="تحديد">`}</td>
+      <td class="c-user"><div class="user"><div class="av" style="${avColor(p.u)}">${esc(initials(p.name || p.u))}</div>${p.online ? `<span class="online" title="داخل هلّق"></span>` : ""}
+        <div style="min-width:0"><div class="n">${esc(p.name || p.u)}${p.me ? ` <span class="tag s-admin" style="height:20px">انت</span>` : ""}</div>
+        <div class="u"><span class="ltr">@${esc(p.u)}</span>${p.phone ? ` · <span class="ltr">${esc(p.phone)}</span>` : ""}</div></div></div></td>
+      <td class="c-crs">${adm ? `<span class="tag s-admin">🛡️ كل الصلاحيات</span>` : crsTag(p.course)}</td>
+      <td class="c-exp">${expCell(p)}</td>
+      <td class="c-st">${stTag(p)}</td>
+      <td class="c-last"><span title="${esc(fmtDT(p.last_login))}">${rel(p.last_login)}</span></td>
+      <td class="c-dev num">${p.devices ? "📱 " + p.devices : `<span class="mut">0</span>`}</td>
+      <td class="c-act"><div class="racts">
+        ${wa ? `<button class="btn sm wa" data-a="remind" title="تذكير بالواتساب">💬</button>` : ""}
+        ${adm ? "" : `<button class="btn sm" data-a="m1" title="تمديد شهر من تاريخ الانتهاء">＋ شهر</button>`}
+        <button class="btn sm" data-a="open">فتح</button></div></td></tr>`;
+  }).join("") : `<tr><td colspan="8"><div class="empty"><b>${ALL.length ? "ما في نتائج" : "ما في مستخدمين لسا"}</b>${ALL.length ? "غيّر البحث أو الفلتر" : "اكبس «＋ مستخدم جديد» وابلش"}</div></td></tr>`;
+  const selVis = L.filter(p => UI.sel.has(p.id)).length, selectable = L.filter(p => p.role !== "admin").length;
+  $("all").checked = selectable > 0 && selVis === selectable; $("all").indeterminate = selVis > 0 && selVis < selectable;
+  $("cnt").textContent = `بيبيّن ${L.length} من ${ALL.length}` + (UI.course ? ` · دورة ${UI.course}` : "");
+  $("upd").textContent = LOADED_AT ? "آخر تحديث " + fmtDT(new Date(LOADED_AT).toISOString()).split(" ")[1] : "";
+  document.querySelectorAll("th.s").forEach(th => th.style.color = th.dataset.s === UI.sort ? "var(--ink)" : "");
+  renderBulk();
+}
+$("rows").onclick = e => {
+  const tr = e.target.closest("tr.r"); if (!tr) return;
+  const p = ALL.find(x => x.id === tr.dataset.id); if (!p) return;
+  if (e.target.matches("input[data-chk]")) { e.target.checked ? UI.sel.add(p.id) : UI.sel.delete(p.id); return render(); }
+  const b = e.target.closest("button[data-a]");
+  if (b?.dataset.a === "m1") return quickExtend(p, 1);
+  if (b?.dataset.a === "remind") return sendWA(p.phone || p.parent_phone, remindMsg(p));
+  openDrawer(p.id);
+};
+$("all").onchange = e => { const L = filtered().filter(p => p.role !== "admin"); L.forEach(p => e.target.checked ? UI.sel.add(p.id) : UI.sel.delete(p.id)); render(); };
+$("q").oninput = e => { UI.q = e.target.value; render(); };
+$("sort").onchange = e => { UI.sort = e.target.value; render(); };
+document.querySelectorAll("th.s").forEach(th => th.onclick = () => { UI.sort = th.dataset.s; render(); });
+
+/* ---------------- عمليات جماعية ---------------- */
+function renderBulk() {
+  const n = UI.sel.size; $("bulk").hidden = !n; if (!n) return;
+  $("bulk").innerHTML = `<b>${n} محدد</b>
+    <button class="btn sm" data-b="extend" data-v="1">＋ شهر</button><button class="btn sm" data-b="extend" data-v="3">＋ 3 شهور</button>
+    <button class="btn sm" data-b="extend" data-v="12">＋ سنة</button><button class="btn sm" data-b="until">📅 تاريخ…</button>
+    <button class="btn sm" data-b="course">🎼 دورة…</button><button class="btn sm" data-b="unblock">✓ فك حظر</button>
+    <button class="btn sm danger" data-b="block">⛔ حظر</button><button class="btn sm" data-b="csv">⬇ تصدير المحدد</button>
+    <span style="flex:1"></span><button class="btn sm ghost" data-b="clear">إلغاء التحديد</button>`;
+  $("bulk").querySelectorAll("button").forEach(b => b.onclick = () => bulk(b.dataset.b, b.dataset.v));
+}
+async function runBulk(action, val, msg) {
+  try { const r = await rpc("um_bulk", { p_users: [...UI.sel], p_action: action, p_val: val ?? null }); if (!r.ok) return toast(r.msg || "ما زبط", true); toast(msg.replace("{n}", r.n)); UI.sel.clear(); closeModal(); await load(true); }
+  catch (e) { toast("ما زبط: " + e.message, true); }
+}
+function bulk(a, v) {
+  const n = UI.sel.size;
+  if (a === "clear") { UI.sel.clear(); return render(); }
+  if (a === "csv") return exportCSV(ALL.filter(p => UI.sel.has(p.id)));
+  if (a === "extend") return confirmM(`تمديد ${n} طالب ${v === "12" ? "سنة" : v + (v === "1" ? " شهر" : " شهور")}؟`, "بينضاف من تاريخ الانتهاء الحالي (أو من اليوم لو منتهي). بينسجّل بسجل التجديدات.", () => runBulk("extend", v, "تمدّد {n} طالب ✓"), "تمديد");
+  if (a === "unblock") return runBulk("unblock", null, "انفكّ الحظر عن {n} ✓");
+  if (a === "until") {
+    modal(`<h3>تاريخ انتهاء لـ ${n} طالب</h3><p class="d">نفس التاريخ للكل.</p><div class="body"><div class="fld"><label for="bu">لحد</label><input class="inp" type="date" id="bu" value="${addMonths(iso(today()), 1)}"></div></div>
+      <div class="mf"><button class="btn" data-x>إلغاء</button><button class="btn pri" id="bok">حفظ</button></div>`);
+    $("bok").onclick = () => { const d = $("bu").value; if (!d) return; runBulk("until", d, "تحدّث {n} ✓"); };
+  }
+  if (a === "course") {
+    modal(`<h3>نقل ${n} طالب لدورة</h3><p class="d">بيشوفوا أغاني الدورة الجديدة.</p><div class="body"><div class="fld"><label for="bc">الدورة</label>${courseSel("bc", "أورغ")}</div></div>
+      <div class="mf"><button class="btn" data-x>إلغاء</button><button class="btn pri" id="bok">نقل</button></div>`);
+    $("bok").onclick = () => runBulk("course", $("bc").value, "انتقل {n} ✓");
+  }
+  if (a === "block") {
+    modal(`<h3>حظر ${n} طالب؟</h3><p class="d">ما بيقدروا يدخلوا للبرنامج وبيطلعوا من أجهزتهم. معلوماتهم بتضل.</p>
+      <div class="body"><div class="fld"><label for="br">السبب (بيبيّن عندك بس)</label><input class="inp" id="br" placeholder="مثلاً: ما دفع"></div></div>
+      <div class="mf"><button class="btn" data-x>إلغاء</button><button class="btn dangerf" id="bok">⛔ حظر</button></div>`);
+    $("bok").onclick = () => runBulk("block", $("br").value, "انحظر {n}");
+  }
+}
+
+/* ---------------- تمديد سريع ---------------- */
+async function quickExtend(p, m) {
+  const base = p.until && dDays(p.until) >= 0 ? p.until : iso(today()), d = addMonths(base, m);
+  const amount = p.fee ? +p.fee * m : null;
+  try { const r = await rpc("um_renew", { p_user: p.id, p_until: d, p_amount: amount, p_note: "تمديد " + m + " شهر" }); if (!r.ok) return toast(r.msg, true);
+    toast(`${p.name || p.u}: لحد ${fmtD(d)} ✓`); await load(true); } catch (e) { toast("ما زبط: " + e.message, true); }
+}
+
+/* ---------------- الدرج (تفاصيل مستخدم) ---------------- */
+function openDrawer(id) { UI.open = id; UI.tab = "info"; const p = ALL.find(x => x.id === id); if (!p) return; renderDrawer(p); $("drawer").classList.add("on"); $("scrim").classList.add("on"); $("drawer").setAttribute("aria-hidden", "false"); }
+function closeDrawer() { UI.open = null; $("drawer").classList.remove("on"); $("scrim").classList.remove("on"); $("drawer").setAttribute("aria-hidden", "true"); }
+$("scrim").onclick = closeDrawer;
+function renderDrawer(p) {
+  const adm = p.role === "admin", other = adm && !p.me;
+  const tabs = adm ? [["info", "المعلومات"], ["sec", "الأمان"], ["log", "السجل"]] : [["info", "المعلومات"], ["sub", "الاشتراك"], ["sec", "الأمان"], ["log", "السجل"]];
+  if (!tabs.some(t => t[0] === UI.tab)) UI.tab = "info";
+  $("drawer").innerHTML = `<div class="dh" style="position:relative"><button class="x" id="dx" title="إغلاق (Esc)">✕</button>
+    <div class="user"><div class="av" style="${avColor(p.u)}">${esc(initials(p.name || p.u))}</div><div style="min-width:0"><div class="n">${esc(p.name || p.u)}</div>
+      <div class="u"><span class="ltr">@${esc(p.u)}</span>${p.online ? " · 🟢 داخل هلّق" : ""}</div></div></div>
+    <div class="tags">${stTag(p)} ${adm ? `<span class="tag s-admin">🛡️ مدير</span>` : crsTag(p.course)} ${p.until ? `<span class="tag" style="background:rgba(255,255,255,.12);color:#fff">📅 ${fmtD(p.until)}</span>` : ""}</div>
+    <div class="tabs">${tabs.map(([k, t]) => `<button data-t="${k}" class="${UI.tab === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
+    <div class="db" id="db"></div>`;
+  $("dx").onclick = closeDrawer;
+  $("drawer").querySelectorAll(".tabs button").forEach(b => b.onclick = () => { UI.tab = b.dataset.t; renderDrawer(p); });
+  const db = $("db");
+  if (UI.tab === "info") db.innerHTML = infoTab(p, other);
+  if (UI.tab === "sub") db.innerHTML = subTab(p);
+  if (UI.tab === "sec") db.innerHTML = secTab(p, other);
+  if (UI.tab === "log") { db.innerHTML = `<div class="loading"><span class="spin"></span></div>`; logTab(p); }
+  wireDrawer(p);
+}
+function infoTab(p, other) {
+  const l = left(p.until);
+  const facts = `<div class="facts">
+    <div class="fact"><div class="l">آخر دخول</div><div class="v">${rel(p.last_login)}</div></div>
+    <div class="fact"><div class="l">انفتح الحساب</div><div class="v num">${fmtD(String(p.created || "").slice(0, 10))}</div></div>
+    <div class="fact"><div class="l">أجهزة</div><div class="v num">${p.devices || 0}</div></div>
+    ${p.role !== "admin" ? `<div class="fact"><div class="l">الاشتراك</div><div class="v" style="color:${l.c}">${l.t}</div></div>
+    <div class="fact"><div class="l">تجديدات</div><div class="v num">${p.renewals || 0}</div></div>
+    <div class="fact"><div class="l">مجموع الدفعات</div><div class="v num">${money(p.paid)}</div></div>` : ""}</div>`;
+  if (other) return `<div class="prot">🛡️ <div><b>حساب إدارة محمي.</b><br>ما بينحظر ولا بينحذف ولا بتتغيّر كلمة سرّه من هون — بس من Supabase. هيك ما حدا بيقدر يقفل حساب التاني بالغلط.</div></div><div class="box"><h3>نظرة سريعة</h3>${facts}</div>`;
+  return `<div class="box"><h3>نظرة سريعة</h3>${facts}</div>
+  <div class="box"><h3>معلومات المستخدم</h3><div class="body" style="display:flex;flex-direction:column;gap:12px">
+    <div class="row2"><div class="fld"><label for="iName">الاسم الكامل</label><input class="inp" id="iName" value="${esc(p.name || "")}" maxlength="80"></div>
+      ${p.role === "admin" ? `<div class="fld"><label>النوع</label><input class="inp" value="مدير" disabled></div>` : `<div class="fld"><label for="iCourse">الدورة</label>${courseSel("iCourse", p.course)}</div>`}</div>
+    <div class="row2"><div class="fld"><label for="iPhone">تلفون الطالب</label><input class="inp ltr" id="iPhone" value="${esc(p.phone || "")}" inputmode="tel" placeholder="05X-XXXXXXX"></div>
+      <div class="fld"><label for="iPPhone">تلفون ولي الأمر</label><input class="inp ltr" id="iPPhone" value="${esc(p.parent_phone || "")}" inputmode="tel" placeholder="05X-XXXXXXX"></div></div>
+    ${p.role !== "admin" ? `<div class="row3"><div class="fld"><label for="iPlan">نوع الاشتراك</label>${planSel("iPlan", p.plan)}</div>
+      <div class="fld"><label for="iFee">المبلغ الشهري ₪</label><input class="inp num" id="iFee" value="${esc(p.fee ?? "")}" inputmode="decimal" placeholder="0"></div>
+      <div class="fld"><label for="iStart">بداية الاشتراك</label><input class="inp" type="date" id="iStart" value="${esc(p.started || "")}"></div></div>` : ""}
+    <div class="fld"><label for="iNotes">ملاحظات</label><textarea class="inp" id="iNotes" maxlength="1000" placeholder="أي إشي بخص الطالب: مستوى، أيام الحصة، ترتيبات دفع…">${esc(p.notes || "")}</textarea></div>
+    <div class="err" id="iErr"></div>
+    <div class="acts" style="margin-top:0"><button class="btn pri" id="iSave">حفظ التعديلات</button></div></div></div>`;
+}
+function subTab(p) {
+  const base = p.until && dDays(p.until) >= 0 ? p.until : iso(today()), l = left(p.until);
+  return `<div class="box"><h3>الوضع الحالي</h3>
+    <div class="facts"><div class="fact"><div class="l">ساري لحد</div><div class="v big num">${fmtD(p.until)}</div></div>
+      <div class="fact"><div class="l">الحالة</div><div class="v" style="color:${l.c}">${l.t}</div></div>
+      <div class="fact"><div class="l">المبلغ الشهري</div><div class="v num">${p.fee ? money(p.fee) : "—"}</div></div></div>
+    ${(p.phone || p.parent_phone) ? `<div class="acts"><button class="btn wa sm" id="sRemind">💬 تذكير بالواتساب</button></div>` : ""}</div>
+  <div class="box"><h3>تجديد / تغيير التاريخ <small>بينضاف من ${fmtD(base)}</small></h3>
+    <div class="chips" id="sChips">${[[1, "شهر"], [2, "شهرين"], [3, "3 شهور"], [6, "نص سنة"], [12, "سنة"]].map(([m, t]) => `<button data-m="${m}">＋ ${t}</button>`).join("")}</div>
+    <div class="row2" style="margin-top:12px"><div class="fld"><label for="sUntil">لحد تاريخ</label><input class="inp" type="date" id="sUntil" value="${esc(p.until || "")}"></div>
+      <div class="fld"><label for="sAmt">المبلغ اللي دفعه ₪ <span class="mut">(اختياري)</span></label><input class="inp num" id="sAmt" inputmode="decimal" placeholder="0"></div></div>
+    <div class="fld" style="margin-top:12px"><label for="sNote">ملاحظة</label><input class="inp" id="sNote" maxlength="200" placeholder="مثلاً: دفع كاش / بيت / تحويل"></div>
+    <div class="err" id="sErr"></div>
+    <div class="acts" style="margin-top:6px"><button class="btn gold" id="sSave">حفظ التجديد</button><button class="btn ghost sm" id="sClear" title="بيقدر يدخل بدون حد زمني">بدون تاريخ انتهاء</button></div></div>`;
+}
+function secTab(p, other) {
+  if (other) return `<div class="prot">🛡️ <div><b>حساب إدارة محمي.</b><br>كلمة السر، الحظر والحذف لحسابات الإدارة بس من Supabase.</div></div>
+    <div class="box"><h3>الجلسات</h3><p class="hint" style="margin:0">لو حاسس إنه في حدا داخل بالحساب: طلّعه من الأجهزة.</p><div class="acts"><button class="btn" data-s="kick">⏏ طلّعه من الأجهزة</button></div></div>`;
+  return `<div class="box"><h3>🔑 كلمة السر</h3><p class="hint" style="margin:0 0 10px">كلمة السر القديمة بتبطل فوراً وبيطلع من كل الأجهزة.</p>
+    <div class="pwrow"><input class="inp ltr" id="pw" value="${genPw()}" autocomplete="off" spellcheck="false"><button class="btn icon" id="pwGen" title="وحدة جديدة">🎲</button></div>
+    <div class="err" id="pwErr"></div><div class="acts" style="margin-top:4px"><button class="btn pri" id="pwSave">تغيير كلمة السر</button></div></div>
+  <div class="box"><h3>📱 الأجهزة والجلسات <small>${p.devices || 0} جهاز</small></h3>
+    <div class="acts" style="margin-top:0"><button class="btn" data-s="kick">⏏ طلّعه من الجهاز هلّق</button><button class="btn" data-s="dev">↺ صفّر الأجهزة</button></div>
+    <p class="hint" style="margin:10px 0 0">صفّر الأجهزة لما يغيّر الطالب تلفون أو لابتوب ويوصل للحد المسموح.</p></div>
+  ${p.me ? "" : `<div class="box"><h3>${p.active ? "⛔ حظر" : "✓ الحساب محظور"}</h3>
+    ${p.active ? `<p class="hint" style="margin:0 0 10px">ما بيقدر يدخل لحد ما تفك الحظر. التدريب والمعلومات بيضلّوا.</p>
+      <div class="fld"><label for="bReason">السبب (بيبيّن عندك بس)</label><input class="inp" id="bReason" maxlength="200" placeholder="مثلاً: ما دفع / ترك المعهد"></div>
+      <div class="acts"><button class="btn danger" id="bDo">⛔ حظر الحساب</button></div>`
+    : `<p style="margin:0 0 4px">انحظر ${p.blocked_at ? "بـ " + fmtDT(p.blocked_at) : ""}${p.block_reason ? " · السبب: <b>" + esc(p.block_reason) + "</b>" : ""}</p><div class="acts"><button class="btn pri" id="bUndo">✓ فك الحظر</button></div>`}</div>`}
+  ${p.role === "admin" ? "" : `<div class="box zone"><h3>🗑️ حذف نهائي</h3><p class="hint" style="margin:0">بينمحى الحساب والتدريب تبعه وما في رجعة. سجل الأحداث بيضل. <b>إذا مش متأكد — احظره بدل.</b></p>
+    <div class="acts"><button class="btn dangerf" id="delBtn">حذف الحساب…</button></div></div>`}`;
+}
+async function logTab(p) {
+  try {
+    const j = await rpc("um_history", { p_user: p.id }); if (UI.open !== p.id || UI.tab !== "log") return;
+    $("db").innerHTML = (p.role === "admin" ? "" : `<div class="box"><h3>💳 التجديدات <small>${j.subs.length}</small></h3><div class="tl">${j.subs.map(s => `<div><time>${fmtDT(s.at)}</time><span>
+      <b class="num">${fmtD(s.from)} ← ${fmtD(s.to)}</b>${s.amount != null ? ` · <b class="num">${money(s.amount)}</b>` : ""}${s.note ? " · " + esc(s.note) : ""} <span class="mut">· ${esc(s.by || "")}</span></span></div>`).join("") || `<span class="mut">ما في تجديدات مسجّلة</span>`}</div></div>`)
+      + `<div class="box"><h3>🕘 الأحداث <small>آخر 60</small></h3><div class="tl">${j.events.map(e => `<div><time>${fmtDT(e.at)}</time><span><b>${esc(e.what)}</b> ${esc(e.detail || "")}</span></div>`).join("") || `<span class="mut">—</span>`}</div></div>`;
+  } catch (e) { $("db").innerHTML = `<div class="err">ما قدرت أحمّل السجل: ${esc(e.message)}</div>`; }
+}
+function wireDrawer(p) {
+  const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  // المعلومات
+  on("iSave", async () => {
+    $("iSave").disabled = true; $("iErr").textContent = "";
+    try {
+      const patch = { full_name: $("iName").value };
+      if ($("iCourse")) patch.course = $("iCourse").value;
+      const r1 = await rpc("mg_update", { p_user: p.id, p: patch }); if (!r1.ok) throw new Error(r1.msg);
+      const meta = { phone: $("iPhone").value, parent_phone: $("iPPhone").value, notes: $("iNotes").value };
+      if ($("iPlan")) Object.assign(meta, { plan: $("iPlan").value, fee: $("iFee").value.trim(), started: $("iStart").value });
+      const r2 = await rpc("um_meta", { p_user: p.id, p: meta }); if (!r2.ok) throw new Error(r2.msg);
+      toast("انحفظ ✓"); await load(true);
+    } catch (e) { $("iErr").textContent = e.message || "ما زبط"; } finally { if ($("iSave")) $("iSave").disabled = false; }
+  });
+  // الاشتراك
+  if ($("sChips")) {
+    const base = p.until && dDays(p.until) >= 0 ? p.until : iso(today());
+    $("sChips").querySelectorAll("button").forEach(b => b.onclick = () => {
+      const m = +b.dataset.m; $("sUntil").value = addMonths(base, m);
+      $("sChips").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+      if (p.fee) $("sAmt").value = Math.round(+p.fee * m);
+      if (!$("sNote").value || /^تجديد \d+/.test($("sNote").value)) $("sNote").value = "تجديد " + m + (m === 1 ? " شهر" : " شهور");
+    });
+    on("sSave", async () => {
+      const d = $("sUntil").value, a = $("sAmt").value.trim();
+      if (!d) return $("sErr").textContent = "اختار تاريخ";
+      if (a && !/^\d+(\.\d{1,2})?$/.test(a)) return $("sErr").textContent = "المبلغ لازم يكون رقم";
+      $("sSave").disabled = true;
+      try { const r = await rpc("um_renew", { p_user: p.id, p_until: d, p_amount: a ? +a : null, p_note: $("sNote").value }); if (!r.ok) throw new Error(r.msg);
+        toast("الاشتراك لحد " + fmtD(d) + " ✓"); await load(true); } catch (e) { $("sErr").textContent = e.message; if ($("sSave")) $("sSave").disabled = false; }
+    });
+    on("sClear", () => confirmM("بدون تاريخ انتهاء؟", "بيقدر يدخل للبرنامج بدون حد زمني لحد ما تحطله تاريخ أو تحظره.", async () => {
+      try { const r = await rpc("um_renew", { p_user: p.id, p_until: null, p_amount: null, p_note: "بدون تاريخ" }); if (!r.ok) throw new Error(r.msg); closeModal(); toast("تشال التاريخ"); await load(true); } catch (e) { toast(e.message, true); }
+    }, "تأكيد"));
+    on("sRemind", () => sendWA(p.phone || p.parent_phone, remindMsg(p)));
+  }
+  // الأمان
+  on("pwGen", () => $("pw").value = genPw());
+  on("pwSave", async () => {
+    const pw = $("pw").value.trim(); $("pwErr").textContent = "";
+    if (pw.length < 8) return $("pwErr").textContent = "8 حروف أو أكثر";
+    $("pwSave").disabled = true;
+    try { const r = await rpc("um_password", { p_user: p.id, p_password: pw }); if (!r.ok) throw new Error(r.msg);
+      if (p.me) { toast("تغيّرت كلمة السر — ادخل من جديد"); return logout("كلمة السر تغيّرت. ادخل بالجديدة."); }
+      await load(true); showCred("تغيّرت كلمة السر ✓", p, pw, false);
+    } catch (e) { $("pwErr").textContent = e.message; if ($("pwSave")) $("pwSave").disabled = false; }
+  });
+  $("db").querySelectorAll("button[data-s]").forEach(b => b.onclick = () => {
+    if (b.dataset.s === "kick") return upd(p, { kick: true }, "طلع من الجهاز ✓");
+    if (b.dataset.s === "dev") return confirmM("تصفير الأجهزة؟", "بينمحى سجل الأجهزة، وبيقدر يدخل من جهاز جديد.", () => upd(p, { reset_devices: true }, "تصفّرت الأجهزة ✓"), "تصفير");
+  });
+  on("bDo", () => confirmM(`حظر ${p.name || p.u}؟`, "ما بيقدر يدخل للبرنامج، وبيطلع من الأجهزة هلّق.", async () => {
+    try { const r = await rpc("um_block", { p_user: p.id, p_block: true, p_reason: $("bReason")?.value || "" }); if (!r.ok) throw new Error(r.msg); closeModal(); toast("انحظر الحساب"); await load(true); } catch (e) { toast(e.message, true); }
+  }, "⛔ حظر", true));
+  on("bUndo", async () => { try { const r = await rpc("um_block", { p_user: p.id, p_block: false }); if (!r.ok) throw new Error(r.msg); toast("انفكّ الحظر ✓"); await load(true); } catch (e) { toast(e.message, true); } });
+  on("delBtn", () => {
+    modal(`<h3>حذف ${esc(p.name || p.u)} نهائياً</h3><p class="d">بينمحى الحساب والتدريب ومعلومات الاشتراك. <b>ما في رجعة.</b></p>
+      <div class="body"><div class="fld"><label for="dc">للتأكيد اكتب اسم المستخدم: <b class="ltr">${esc(p.u)}</b></label><input class="inp ltr" id="dc" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div class="err" id="de"></div></div>
+      <div class="mf"><button class="btn" data-x>إلغاء</button><button class="btn dangerf" id="dok" disabled>حذف نهائي</button></div>`);
+    $("dc").oninput = () => $("dok").disabled = $("dc").value.trim().toLowerCase() !== p.u;
+    $("dok").onclick = async () => {
+      $("dok").disabled = true;
+      try { const r = await rpc("um_delete", { p_user: p.id, p_confirm: $("dc").value }); if (!r.ok) throw new Error(r.msg); closeModal(); closeDrawer(); toast("انحذف " + p.u); UI.sel.delete(p.id); await load(true); }
+      catch (e) { $("de").textContent = e.message; }
+    };
+  });
+}
+async function upd(p, patch, msg) { try { const r = await rpc("mg_update", { p_user: p.id, p: patch }); if (!r.ok) throw new Error(r.msg); closeModal(); toast(msg); await load(true); } catch (e) { toast("ما زبط: " + e.message, true); } }
+
+/* ---------------- مستخدم جديد ---------------- */
+const AR2EN = { "ا": "a", "أ": "a", "إ": "e", "آ": "a", "ب": "b", "ت": "t", "ث": "th", "ج": "j", "ح": "h", "خ": "kh", "د": "d", "ذ": "th", "ر": "r", "ز": "z", "س": "s", "ش": "sh", "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "ع": "a", "غ": "gh", "ف": "f", "ق": "q", "ك": "k", "ل": "l", "م": "m", "ن": "n", "ه": "h", "ة": "a", "و": "w", "ي": "y", "ى": "a", "ئ": "e", "ؤ": "o", "ء": "" };
+function suggestUser(name) {
+  const w = String(name).trim().split(/\s+/); const tr = s => [...(s || "")].map(c => AR2EN[c] != null ? AR2EN[c] : /[a-z0-9]/i.test(c) ? c.toLowerCase() : "").join("");
+  let base = (tr(w[0]) + (w[1] ? "." + tr(w[1]).slice(0, 1) : "")).slice(0, 18).replace(/^[^a-z0-9]+/, "");
+  if (base.length < 3) base = (base + "user").slice(0, 6);
+  let u = base, i = 2; while (ALL.some(p => p.u === u)) u = base + i++;
+  return u;
+}
+$("addBtn").onclick = () => addModal();
+function addModal() {
+  const t = iso(today());
+  modal(`<h3>مستخدم جديد</h3><p class="d">بيقدر يدخل للبرنامج فوراً. بعد الحفظ بتطلعلك رسالة جاهزة للواتساب.</p><div class="body">
+    <div class="fld"><label for="nName">الاسم الكامل *</label><input class="inp" id="nName" placeholder="مثلاً: محمد أحمد" maxlength="80"></div>
+    <div class="row2"><div class="fld"><label for="nUser">اسم المستخدم (إنجليزي) *</label><input class="inp ltr" id="nUser" placeholder="mohammad.a" autocapitalize="none" spellcheck="false" maxlength="30"></div>
+      <div class="fld"><label for="nCourse">الدورة *</label>${courseSel("nCourse", UI.course || "أورغ")}</div></div>
+    <div class="fld"><label for="nPw">كلمة السر *</label><div class="pwrow"><input class="inp ltr" id="nPw" value="${genPw()}" autocomplete="off" spellcheck="false"><button class="btn icon" type="button" id="nGen" title="وحدة جديدة">🎲</button></div></div>
+    <div class="fld"><label>مدة الاشتراك</label><div class="chips" id="nChips">${[[1, "شهر"], [3, "3 شهور"], [6, "نص سنة"], [12, "سنة"], [0, "تاريخ آخر"]].map(([m, x]) => `<button type="button" data-m="${m}" class="${m === 1 ? "on" : ""}">${x}</button>`).join("")}</div></div>
+    <div class="row3"><div class="fld"><label for="nStart">من</label><input class="inp" type="date" id="nStart" value="${t}"></div>
+      <div class="fld"><label for="nUntil">لحد (תוקף)</label><input class="inp" type="date" id="nUntil" value="${addMonths(t, 1)}"></div>
+      <div class="fld"><label for="nFee">المبلغ الشهري ₪</label><input class="inp num" id="nFee" inputmode="decimal" placeholder="0"></div></div>
+    <div class="row2"><div class="fld"><label for="nPhone">تلفون الطالب</label><input class="inp ltr" id="nPhone" inputmode="tel" placeholder="05X-XXXXXXX"></div>
+      <div class="fld"><label for="nPPhone">تلفون ولي الأمر</label><input class="inp ltr" id="nPPhone" inputmode="tel" placeholder="05X-XXXXXXX"></div></div>
+    <div class="fld"><label for="nNotes">ملاحظات</label><input class="inp" id="nNotes" maxlength="1000" placeholder="اختياري"></div>
+    <details class="adv"><summary>متقدّم: نوع الحساب</summary><div class="fld" style="margin-top:8px"><select class="inp" id="nRole"><option value="student">طالب</option><option value="admin">مدير — كل الصلاحيات (البرنامج + هالصفحة)</option></select>
+      <div class="hint">حساب مدير بيقدر يشوف ويعدّل كل إشي. لا تعمله إلا لحدا بتثق فيه.</div></div></details>
+    <div class="err" id="nErr"></div></div>
+    <div class="mf"><button class="btn" data-x>إلغاء</button><button class="btn gold" id="nSave">＋ افتح الحساب</button></div>`);
+  let months = 1, touched = false;
+  $("nGen").onclick = () => $("nPw").value = genPw();
+  $("nName").oninput = () => { if (!touched) $("nUser").value = suggestUser($("nName").value); };
+  $("nUser").oninput = () => { touched = true; $("nUser").value = $("nUser").value.toLowerCase().replace(/[^a-z0-9._-]/g, ""); };
+  const recalc = () => { if (months) $("nUntil").value = addMonths($("nStart").value || t, months); };
+  $("nChips").querySelectorAll("button").forEach(b => b.onclick = () => { months = +b.dataset.m; $("nChips").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); if (months) recalc(); else $("nUntil").focus(); });
+  $("nStart").onchange = recalc; $("nUntil").onchange = () => { months = 0; $("nChips").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.m === "0")); };
+  $("nRole").onchange = () => { const a = $("nRole").value === "admin"; $("nCourse").disabled = a; };
+  $("nSave").onclick = async () => {
+    const name = $("nName").value.trim(), u = $("nUser").value.trim(), pw = $("nPw").value.trim(), role = $("nRole").value, fee = $("nFee").value.trim();
+    const E = m => { $("nErr").textContent = m; };
+    if (!name) return E("اكتب الاسم");
+    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(u)) return E("اسم المستخدم: 3 حروف إنجليزي أو أكثر، بدون فراغات");
+    if (ALL.some(p => p.u === u)) return E("اسم المستخدم موجود");
+    if (pw.length < 8) return E("كلمة السر 8 حروف أو أكثر");
+    if (fee && !/^\d+(\.\d{1,2})?$/.test(fee)) return E("المبلغ لازم يكون رقم");
+    const until = role === "admin" ? null : ($("nUntil").value || null);
+    if (until && until < $("nStart").value) return E("تاريخ الانتهاء قبل البداية");
+    $("nSave").disabled = true; E("");
+    try {
+      const r = await rpc("mg_create", { p_username: u, p_password: pw, p_full_name: name, p_course: role === "admin" ? "" : $("nCourse").value, p_until: until, p_role: role });
+      if (!r.ok) { $("nSave").disabled = false; return E(r.msg || "ما زبط"); }
+      const id = r.id;
+      await rpc("um_meta", { p_user: id, p: { phone: $("nPhone").value, parent_phone: $("nPPhone").value, notes: $("nNotes").value, fee, started: $("nStart").value, plan: planFor(months) } }).catch(() => {});
+      if (role !== "admin") { const mm = months || 1; await rpc("um_renew", { p_user: id, p_until: until, p_amount: fee ? Math.round(+fee * mm) : null, p_note: "اشتراك جديد" }).catch(() => {}); }
+      await load(true);
+      const p = ALL.find(x => x.id === id) || { u, name, course: $("nCourse").value, until, phone: $("nPhone").value, parent_phone: $("nPPhone").value };
+      showCred("انفتح الحساب ✓", p, pw, true);
+    } catch (e) { E("ما زبط: " + e.message); $("nSave").disabled = false; }
+  };
+  $("nName").focus();
+}
+const planFor = m => ({ 1: "شهري", 3: "3 شهور", 6: "نصف سنة", 12: "سنة" }[m] || "خاص");
+
+/* ---------------- رسائل وواتساب ---------------- */
+const appUrl = () => location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
+function credMsg(p, pw) {
+  return `أهلاً ${p.name || p.u} 👋\nحسابك ببرنامج عجم للموسيقى جاهز:\n\n🔗 ${appUrl()}\n👤 اسم المستخدم: ${p.u}\n🔑 كلمة السر: ${pw}`
+    + (p.course ? `\n🎼 الدورة: ${p.course}` : "") + (p.until ? `\n📅 الاشتراك ساري لحد: ${fmtD(p.until)}` : "")
+    + `\n\nلا تعطي كلمة السر لحدا. البرنامج بيشتغل على جهازين بالأكثر.\nمعهد عجم للموسيقى 🎶`;
+}
+function remindMsg(p) {
+  const d = p.until ? dDays(p.until) : null;
+  const when = d == null ? "" : d < 0 ? `انتهى بتاريخ ${fmtD(p.until)}` : d === 0 ? "بينتهي اليوم" : `بينتهي بتاريخ ${fmtD(p.until)} (باقي ${d} ${d === 1 ? "يوم" : "أيام"})`;
+  return `مرحبا ${p.name || p.u} 🌹\nاشتراكك ببرنامج عجم للموسيقى${p.course ? " (دورة " + p.course + ")" : ""} ${when}.\nللتجديد تواصل معنا بالمعهد عشان يضل البرنامج شغّال عندك بدون انقطاع.\nمعهد عجم للموسيقى 🎶`;
+}
+function waNum(ph) { let d = String(ph || "").replace(/\D/g, ""); if (!d) return ""; if (d.startsWith("00")) d = d.slice(2); if (d.startsWith("0")) d = "972" + d.slice(1); return d; }
+function sendWA(ph, msg) { const n = waNum(ph); window.open("https://wa.me/" + n + "?text=" + encodeURIComponent(msg), "_blank", "noopener"); }
+function showCred(title, p, pw, isNew) {
+  const msg = credMsg(p, pw), ph = p.phone || p.parent_phone;
+  modal(`<h3>${esc(title)}</h3><p class="d">${isNew ? "ابعتله هالرسالة. كلمة السر ما بتنعرض مرة ثانية." : "ابعتله كلمة السر الجديدة."}</p>
+    <div class="cred" id="credT">${esc(msg).replace(esc(p.u), "<b>" + esc(p.u) + "</b>").replace(esc(pw), "<b>" + esc(pw) + "</b>")}</div>
+    <div class="mf"><button class="btn" data-x>تمام</button><button class="btn" id="cCopy">📋 نسخ</button>${ph ? `<button class="btn wa" id="cWa">💬 واتساب ${esc(ph)}</button>` : `<button class="btn wa" id="cWa">💬 واتساب</button>`}</div>`);
+  $("cCopy").onclick = async () => { try { await navigator.clipboard.writeText(msg); toast("انتسخ ✓"); } catch (e) { const r = document.createRange(); r.selectNodeContents($("credT")); getSelection().removeAllRanges(); getSelection().addRange(r); toast("حدّده وانسخه"); } };
+  $("cWa").onclick = () => sendWA(ph, msg);
+}
+
+/* ---------------- تصدير ---------------- */
+$("csv").onclick = () => exportCSV(filtered());
+function exportCSV(L) {
+  const H = ["الاسم", "اسم المستخدم", "الدورة", "الحالة", "ساري لحد", "باقي (أيام)", "بداية", "نوع الاشتراك", "مبلغ شهري", "مجموع الدفعات", "تلفون", "تلفون ولي الأمر", "آخر دخول", "أجهزة", "سبب الحظر", "ملاحظات"];
+  const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = L.map(p => [p.name, p.u, p.role === "admin" ? "إدارة" : p.course, ST[stOf(p)].t, p.until ? fmtD(p.until) : "", p.until ? dDays(p.until) : "", p.started ? fmtD(p.started) : "", p.plan, p.fee, p.paid, p.phone, p.parent_phone, p.last_login ? fmtDT(p.last_login) : "", p.devices, p.block_reason, p.notes]);
+  const csv = "﻿" + [H, ...rows].map(r => r.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "AJAM-users-" + iso(today()) + (UI.course ? "-" + UI.course : "") + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast("انصدّر " + L.length + " ✓");
+}
+
+/* ---------------- أدوات ---------------- */
+function genPw() { const A = "abcdefghjkmnpqrstuvwxyz", D = "23456789"; const r = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+  let s = ""; for (let i = 0; i < 5; i++) s += A[r(A.length)]; s = s[0].toUpperCase() + s.slice(1); for (let i = 0; i < 4; i++) s += D[r(D.length)]; return s; }
+const courseSel = (id, v) => `<select class="inp" id="${id}">${COURSES.map(c => `<option value="${esc(c.k)}" ${c.k === v ? "selected" : ""}>${c.ic} ${esc(c.k)}</option>`).join("")}</select>`;
+const PLANS = ["شهري", "3 شهور", "نصف سنة", "سنة", "خاص"];
+const planSel = (id, v) => `<select class="inp" id="${id}"><option value="">—</option>${[...new Set([...PLANS, ...(v ? [v] : [])])].map(x => `<option ${x === v ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`;
+function modal(html) { $("mcard").innerHTML = html; $("modal").hidden = false; $("mcard").querySelectorAll("[data-x]").forEach(b => b.onclick = closeModal); const f = $("mcard").querySelector("input:not([disabled]),select,textarea"); f && setTimeout(() => f.focus(), 30); }
+function closeModal() { $("modal").hidden = true; $("mcard").innerHTML = ""; }
+$("modal").onmousedown = e => { if (e.target === $("modal")) closeModal(); };
+function confirmM(t, d, fn, yes, danger) {
+  modal(`<h3>${esc(t)}</h3><p class="d">${esc(d)}</p><div class="mf"><button class="btn" data-x>لأ</button><button class="btn ${danger ? "dangerf" : "pri"}" id="cy">${esc(yes || "تمام")}</button></div>`);
+  $("cy").onclick = async () => { $("cy").disabled = true; await fn(); };
+}
+function toast(m, bad) { const t = document.createElement("div"); t.className = "toast" + (bad ? " bad" : ""); t.textContent = m; $("toasts").appendChild(t); setTimeout(() => t.remove(), bad ? 5000 : 2600); }
+
+/* ---------------- كيبورد + أمان الجلسة ---------------- */
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (!$("modal").hidden) return closeModal(); if (UI.open) return closeDrawer(); }
+  if ($("app").hidden || !$("modal").hidden || /input|textarea|select/i.test(document.activeElement?.tagName)) return;
+  if (e.key === "/") { e.preventDefault(); $("q").focus(); }
+  if (e.key.toLowerCase() === "n") { e.preventDefault(); addModal(); }
+  if (e.key.toLowerCase() === "r") { e.preventDefault(); load(); }
+});
+let lastAct = Date.now();
+["mousemove", "keydown", "touchstart", "click"].forEach(ev => addEventListener(ev, () => lastAct = Date.now(), { passive: true }));
+setInterval(() => { if (S && Date.now() - lastAct > IDLE_MIN * 6e4) logout("طلعت تلقائياً بعد " + IDLE_MIN + " دقيقة بدون استعمال"); }, 30e3);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S && !$("app").hidden && Date.now() - LOADED_AT > 120e3 && $("modal").hidden) load(true); });
+
+boot();
+</script>
+</body>
+</html>
