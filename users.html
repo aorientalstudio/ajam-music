@@ -14,7 +14,7 @@
   --bg:#f4f5f8; --card:#fff; --ink:#17203a; --ink2:#55607a; --mut:#8a93a8; --line:#e4e7ee; --line2:#eef0f5;
   --navy:#14213d; --navy2:#1f3160; --gold:#c9a227; --gold2:#f6edd0;
   --ok:#16a34a; --okb:#e7f6ec; --warn:#d97706; --warnb:#fdf2e1; --bad:#dc2626; --badb:#fde9e9; --blk:#475569; --blkb:#eceff3;
-  --info:#2563eb; --infob:#e8effd; --vio:#7c3aed; --viob:#f0e9fd;
+  --info:#2563eb; --infob:#e8effd; --vio:#7c3aed; --viob:#f0e9fd; --tea:#0f766e; --teab:#dcf3ef;
   --r:14px; --sh:0 1px 2px rgba(20,33,61,.05),0 4px 14px rgba(20,33,61,.05);
 }
 *{box-sizing:border-box}
@@ -130,7 +130,7 @@ table.t{width:100%;border-collapse:collapse;min-width:980px}
 .tag{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--tb,var(--line2));color:var(--tc,var(--ink2))}
 .tag .dot{width:6px;height:6px;background:currentColor}
 .s-ok{--tb:var(--okb);--tc:var(--ok)} .s-soon{--tb:var(--warnb);--tc:var(--warn)} .s-expired{--tb:var(--badb);--tc:var(--bad)}
-.s-blocked{--tb:var(--blkb);--tc:var(--blk)} .s-none{--tb:var(--infob);--tc:var(--info)} .s-admin{--tb:var(--viob);--tc:var(--vio)}
+.s-blocked{--tb:var(--blkb);--tc:var(--blk)} .s-none{--tb:var(--infob);--tc:var(--info)} .s-admin{--tb:var(--viob);--tc:var(--vio)} .s-teacher{--tb:var(--teab);--tc:var(--tea)}
 .exp{min-width:170px}
 .exp .d{display:flex;justify-content:space-between;gap:8px;font-size:13px}
 .exp .d small{color:var(--mut)}
@@ -175,6 +175,28 @@ table.t{width:100%;border-collapse:collapse;min-width:980px}
 .tl time{color:var(--mut);white-space:nowrap;min-width:116px;font-size:12px}
 .prot{display:flex;gap:10px;align-items:flex-start;background:var(--viob);color:#4c1d95;border-radius:12px;padding:12px 14px;font-size:13px}
 .zone{border-color:#f3c4c4}
+.kind{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kind button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;line-height:1.35}
+.kind button b{display:block;font-size:14px}.kind button small{color:var(--mut);font-size:11.5px}
+.kind button.on{border-color:var(--navy2);background:#f3f6fd;box-shadow:0 0 0 3px rgba(31,49,96,.08)}
+.kind button.k-teacher.on{border-color:var(--tea);background:var(--teab)}
+.kind button.k-admin.on{border-color:var(--vio);background:var(--viob)}
+.picker{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.picker .ph{display:flex;gap:8px;align-items:center;padding:8px;border-bottom:1px solid var(--line);background:#fafbfd;flex-wrap:wrap}
+.picker .ph .inp{height:32px;flex:1;min-width:140px}
+.picker .pl{max-height:260px;overflow:auto}
+.picker .grp{font-size:12px;color:var(--ink2);font-weight:600;padding:8px 12px 4px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff}
+.picker .grp button{border:0;background:none;color:var(--info);cursor:pointer;font-size:12px}
+.picker label{display:flex;align-items:center;gap:10px;padding:6px 12px;cursor:pointer;font-size:13.5px}
+.picker label:hover{background:#f7f8fb}
+.picker label .u{color:var(--mut);font-size:12px;margin-inline-start:auto}
+.picker .pf{padding:7px 12px;font-size:12.5px;color:var(--ink2);border-top:1px solid var(--line);background:#fafbfd}
+.tchips{display:flex;gap:6px;flex-wrap:wrap}
+.tchips button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px}
+.tchips button.on{background:var(--teab);border-color:var(--tea);color:var(--tea);font-weight:600}
+.tby{font-size:11.5px;color:var(--tea);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.perm{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13px;margin:0;padding:0;list-style:none}
+.perm li{display:flex;gap:6px}
 .zone h3{color:var(--bad)}
 
 /* ---------- modal ---------- */
@@ -202,6 +224,7 @@ details.adv summary{cursor:pointer;color:var(--ink2);font-size:13px}
 /* ---------- responsive ---------- */
 @media (max-width:1180px){.kpis{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:760px){
+  .kind{grid-template-columns:1fr}.perm{grid-template-columns:1fr}
   main{padding:12px}
   .kpis{grid-template-columns:repeat(2,1fr);gap:8px}.kpi .v{font-size:22px}
   .topin{padding:10px 12px}.topin .hide-m{display:none}
@@ -257,7 +280,7 @@ details.adv summary{cursor:pointer;color:var(--ink2);font-size:13px}
 <div id="app" hidden>
   <header class="top"><div class="topin">
     <div class="brand"><div class="logo" data-logo>AJAM</div>
-      <div class="t"><b>إدارة المستخدمين</b><small>AJAM MUSIC · <span class="ltr">v1.25</span></small></div></div>
+      <div class="t"><b>إدارة المستخدمين</b><small>AJAM MUSIC · <span class="ltr">v1.51</span></small></div></div>
     <div class="sp"></div>
     <a class="btn hide-m" href="manage.html" title="التدريب والتحليلات">📊 لوحة الطلاب</a>
     <a class="btn hide-m" href="./" title="البرنامج">🎹 البرنامج</a>
@@ -309,10 +332,10 @@ details.adv summary{cursor:pointer;color:var(--ink2);font-size:13px}
 <script>
 "use strict";
 /* ============================================================
-   AJAM · إدارة المستخدمين  (v1.25)
+   AJAM · إدارة المستخدمين  (v1.51)
    ما في أسرار بهالملف: المفتاح العام بس، والسيرفر بيفحص إنك مدير بكل عملية.
    ============================================================ */
-const VER = "v1.25";
+const VER = "v1.51";
 const COURSES = [
   { k: "أورغ",  ic: "🎹", c: "#2563eb", b: "#e8effd" },
   { k: "كمان",  ic: "🎻", c: "#b45309", b: "#fdf0df" },
@@ -327,6 +350,7 @@ const ST = {
   expired: { t: "منتهي",          c: "var(--bad)" },
   blocked: { t: "محظور",          c: "var(--blk)" },
   none:    { t: "بدون תוקף",      c: "var(--info)" },
+  teacher: { t: "أستاذ",          c: "var(--tea)" },
   admin:   { t: "إدارة",          c: "var(--vio)" }
 };
 const SOON_DAYS = 7, IDLE_MIN = 30;
@@ -365,7 +389,14 @@ function left(s) {
 const money = n => (Math.round(+n || 0)).toLocaleString("en-US") + " ₪";
 
 /* ---------------- حالة كل مستخدم ---------------- */
+const isT = p => p.role === "admin" && p.teacher;          // أستاذ
+const isFA = p => p.role === "admin" && !p.teacher;        // مدير كامل
+const isStu = p => p.role !== "admin";
+const TEACHERS = () => ALL.filter(isT);
+const byId = id => ALL.find(x => x.id === id);
+const tNames = p => (p.teachers || []).map(id => byId(id)).filter(Boolean).map(t => t.name || t.u);
 function stOf(p) {
+  if (isT(p)) return p.active ? "teacher" : "blocked";
   if (p.role === "admin") return "admin";
   if (!p.active) return "blocked";
   if (!p.until) return "none";
@@ -415,7 +446,9 @@ async function rpc(fn, args) {
   const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
   if (r.status === 401) { logout("انتهت الجلسة — ادخل من جديد"); throw new Error("انتهت الجلسة"); }
   if (!r.ok) { const msg = (j && (j.message || j.msg)) || ("HTTP " + r.status); const e = new Error(msg); e.code = j?.code; throw e; }
-  if (j && j.ok === false && j.reason === "role") { logout("هاد الحساب مش حساب إدارة"); throw new Error("مش مدير"); }
+  if (j && j.ok === false && j.reason === "role") {
+    if (j.teacher) { location.href = "manage.html"; throw new Error("أستاذ"); }   // الأستاذ بيروح لصفحة طلابه
+    logout("هاد الحساب مش حساب إدارة"); throw new Error("مش مدير"); }
   return j;
 }
 const missingFn = e => /Could not find the function|does not exist|PGRST202|42883/i.test(e.message + " " + (e.code || ""));
@@ -484,8 +517,8 @@ $("reload").onclick = () => load();
 
 /* ---------------- الأرقام فوق ---------------- */
 function counts() {
-  const st = ALL.filter(p => p.role !== "admin");
-  const c = { all: st.length, ok: 0, soon: 0, expired: 0, blocked: 0, none: 0, admin: ALL.length - st.length, income: 0, paying: 0 };
+  const st = ALL.filter(isStu);
+  const c = { all: st.length, ok: 0, soon: 0, expired: 0, blocked: 0, none: 0, teacher: TEACHERS().length, admin: ALL.filter(isFA).length, income: 0, paying: 0 };
   for (const p of st) {
     const s = stOf(p); c[s]++;
     if ((s === "ok" || s === "soon" || s === "none") && p.fee) { c.income += +p.fee; c.paying++; }
@@ -495,7 +528,7 @@ function counts() {
 function renderKpis() {
   const c = counts();
   const K = [
-    ["all", "كل الطلاب", c.all, (c.admin ? "+ " + c.admin + " إدارة" : "مسجّلين"), "var(--navy)"],
+    ["all", "كل الطلاب", c.all, [c.teacher ? c.teacher + " أساتذة" : "", c.admin ? c.admin + " إدارة" : ""].filter(Boolean).join(" · ") || "مسجّلين", "var(--navy)"],
     ["ok", "فعّالين", c.ok, "اشتراك ساري", "var(--ok)"],
     ["soon", "بينتهوا قريب", c.soon, "خلال " + SOON_DAYS + " أيام", "var(--warn)"],
     ["expired", "منتهي", c.expired, "بدهم تجديد", "var(--bad)"],
@@ -509,7 +542,7 @@ function renderKpis() {
   $("kpis").querySelectorAll("button.kpi").forEach(b => b.onclick = () => { UI.st = UI.st === b.dataset.k && b.dataset.k !== "all" ? "all" : b.dataset.k; render(); });
 }
 function renderCourses() {
-  const st = ALL.filter(p => p.role !== "admin");
+  const st = ALL.filter(isStu);
   $("courses").innerHTML = COURSES.map(c => {
     const list = st.filter(p => p.course === c.k), act = list.filter(p => ["ok", "soon", "none"].includes(stOf(p))).length;
     const pct = list.length ? Math.round(act / list.length * 100) : 0;
@@ -521,7 +554,7 @@ function renderCourses() {
 }
 function renderSeg() {
   const c = counts();
-  const segs = [["all", "الكل", c.all + c.admin], ["ok", "فعّال", c.ok], ["soon", "قريب", c.soon], ["expired", "منتهي", c.expired], ["blocked", "محظور", c.blocked], ["none", "بدون תוקף", c.none], ["admin", "إدارة", c.admin]];
+  const segs = [["all", "الكل", ALL.length], ["ok", "فعّال", c.ok], ["soon", "قريب", c.soon], ["expired", "منتهي", c.expired], ["blocked", "محظور", ALL.filter(p => stOf(p) === "blocked").length], ["none", "بدون תוקף", c.none], ["teacher", "أساتذة", c.teacher], ["admin", "إدارة", c.admin]];
   $("seg").innerHTML = segs.map(([k, t, n]) => `<button data-k="${k}" class="${UI.st === k ? "on" : ""}">${k !== "all" ? `<span class="dot" style="--c:${ST[k].c}"></span>` : ""}${t}<span class="c num">${n}</span></button>`).join("");
   $("seg").querySelectorAll("button").forEach(b => b.onclick = () => { UI.st = b.dataset.k; render(); });
 }
@@ -533,10 +566,10 @@ function filtered() {
     const s = stOf(p);
     if (UI.st === "all") { /* الكل */ } else if (s !== UI.st) return false;
     if (UI.course && p.course !== UI.course) return false;
-    if (q) { const hay = [p.name, p.u, p.phone, p.parent_phone, p.course, p.plan, p.notes].join(" ").toLowerCase().replace(/[\s-]/g, ""); if (!hay.includes(q)) return false; }
+    if (q) { const hay = [p.name, p.u, p.phone, p.parent_phone, p.course, p.plan, p.notes, ...tNames(p), isT(p) ? "أستاذ" : ""].join(" ").toLowerCase().replace(/[\s-]/g, ""); if (!hay.includes(q)) return false; }
     return true;
   });
-  const rank = { expired: 0, soon: 1, none: 2, ok: 3, blocked: 4, admin: 5 };
+  const rank = { expired: 0, soon: 1, none: 2, ok: 3, blocked: 4, teacher: 5, admin: 6 };
   const by = {
     exp: (a, b) => (rank[stOf(a)] - rank[stOf(b)]) || (a.until && b.until ? a.until.localeCompare(b.until) : a.until ? -1 : b.until ? 1 : 0),
     name: (a, b) => (a.name || a.u).localeCompare(b.name || b.u, "ar"),
@@ -562,13 +595,14 @@ function render() {
   const L = filtered();
   const vis = new Set(L.map(p => p.id));
   $("rows").innerHTML = L.length ? L.map(p => {
-    const s = stOf(p), adm = p.role === "admin", wa = !adm && (s === "soon" || s === "expired") && (p.phone || p.parent_phone);
+    const s = stOf(p), adm = p.role === "admin", tn = tNames(p), wa = !adm && (s === "soon" || s === "expired") && (p.phone || p.parent_phone);
     return `<tr class="r${UI.sel.has(p.id) ? " sel" : ""}${s === "blocked" ? " blk" : ""}" data-id="${p.id}">
       <td class="c-chk">${adm ? "" : `<input type="checkbox" class="chk" data-chk="${p.id}" ${UI.sel.has(p.id) ? "checked" : ""} aria-label="تحديد">`}</td>
       <td class="c-user"><div class="user"><div class="av" style="${avColor(p.u)}">${esc(initials(p.name || p.u))}</div>${p.online ? `<span class="online" title="داخل هلّق"></span>` : ""}
         <div style="min-width:0"><div class="n">${esc(p.name || p.u)}${p.me ? ` <span class="tag s-admin" style="height:20px">انت</span>` : ""}</div>
         <div class="u"><span class="ltr">@${esc(p.u)}</span>${p.phone ? ` · <span class="ltr">${esc(p.phone)}</span>` : ""}</div></div></div></td>
-      <td class="c-crs">${adm ? `<span class="tag s-admin">🛡️ كل الصلاحيات</span>` : crsTag(p.course)}</td>
+      <td class="c-crs">${isT(p) ? `<span class="tag s-teacher">👨‍🏫 ${(p.students || []).length} طالب</span>${p.course ? ` ${crsTag(p.course)}` : ""}`
+        : adm ? `<span class="tag s-admin">🛡️ كل الصلاحيات</span>` : crsTag(p.course) + (tn.length ? `<div class="tby" title="${esc(tn.join("، "))}">👨‍🏫 ${esc(tn.join("، "))}</div>` : "")}</td>
       <td class="c-exp">${expCell(p)}</td>
       <td class="c-st">${stTag(p)}</td>
       <td class="c-last"><span title="${esc(fmtDT(p.last_login))}">${rel(p.last_login)}</span></td>
@@ -605,7 +639,7 @@ function renderBulk() {
   $("bulk").innerHTML = `<b>${n} محدد</b>
     <button class="btn sm" data-b="extend" data-v="1">＋ شهر</button><button class="btn sm" data-b="extend" data-v="3">＋ 3 شهور</button>
     <button class="btn sm" data-b="extend" data-v="12">＋ سنة</button><button class="btn sm" data-b="until">📅 تاريخ…</button>
-    <button class="btn sm" data-b="course">🎼 دورة…</button><button class="btn sm" data-b="unblock">✓ فك حظر</button>
+    <button class="btn sm" data-b="course">🎼 دورة…</button>${TEACHERS().length ? `<button class="btn sm" data-b="teacher">👨‍🏫 أستاذ…</button>` : ""}<button class="btn sm" data-b="unblock">✓ فك حظر</button>
     <button class="btn sm danger" data-b="block">⛔ حظر</button><button class="btn sm" data-b="csv">⬇ تصدير المحدد</button>
     <span style="flex:1"></span><button class="btn sm ghost" data-b="clear">إلغاء التحديد</button>`;
   $("bulk").querySelectorAll("button").forEach(b => b.onclick = () => bulk(b.dataset.b, b.dataset.v));
@@ -630,6 +664,14 @@ function bulk(a, v) {
       <div class="mf"><button class="btn" data-x>إلغاء</button><button class="btn pri" id="bok">نقل</button></div>`);
     $("bok").onclick = () => runBulk("course", $("bc").value, "انتقل {n} ✓");
   }
+  if (a === "teacher") {
+    modal(`<h3>أستاذ لـ ${n} طالب</h3><p class="d">الأستاذ بيشوف الطلاب اللي معه بس، وبيتابع تدريبهم.</p><div class="body">
+      <div class="fld"><label for="bt">الأستاذ</label><select class="inp" id="bt">${TEACHERS().map(t => `<option value="${t.id}">${esc(t.name || t.u)}</option>`).join("")}</select></div>
+      <div class="chips" id="bm"><button type="button" data-m="teacher" class="on">＋ ضيفهم عنده</button><button type="button" data-m="unteacher">－ شيلهم من عنده</button></div></div>
+      <div class="mf"><button class="btn" data-x>إلغاء</button><button class="btn pri" id="bok">حفظ</button></div>`);
+    let m = "teacher"; $("bm").querySelectorAll("button").forEach(b => b.onclick = () => { m = b.dataset.m; $("bm").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+    $("bok").onclick = () => runBulk(m, $("bt").value, m === "teacher" ? "انضافوا للأستاذ ({n}) ✓" : "انشالوا من عند الأستاذ ({n})");
+  }
   if (a === "block") {
     modal(`<h3>حظر ${n} طالب؟</h3><p class="d">ما بيقدروا يدخلوا للبرنامج وبيطلعوا من أجهزتهم. معلوماتهم بتضل.</p>
       <div class="body"><div class="fld"><label for="br">السبب (بيبيّن عندك بس)</label><input class="inp" id="br" placeholder="مثلاً: ما دفع"></div></div>
@@ -651,13 +693,14 @@ function openDrawer(id) { UI.open = id; UI.tab = "info"; const p = ALL.find(x =>
 function closeDrawer() { UI.open = null; $("drawer").classList.remove("on"); $("scrim").classList.remove("on"); $("drawer").setAttribute("aria-hidden", "true"); }
 $("scrim").onclick = closeDrawer;
 function renderDrawer(p) {
-  const adm = p.role === "admin", other = adm && !p.me;
-  const tabs = adm ? [["info", "المعلومات"], ["sec", "الأمان"], ["log", "السجل"]] : [["info", "المعلومات"], ["sub", "الاشتراك"], ["sec", "الأمان"], ["log", "السجل"]];
+  const adm = p.role === "admin", other = isFA(p) && !p.me;
+  const tabs = isT(p) ? [["info", "المعلومات"], ["stu", "طلابه (" + (p.students || []).length + ")"], ["sec", "الأمان"], ["log", "السجل"]]
+    : adm ? [["info", "المعلومات"], ["sec", "الأمان"], ["log", "السجل"]] : [["info", "المعلومات"], ["sub", "الاشتراك"], ["sec", "الأمان"], ["log", "السجل"]];
   if (!tabs.some(t => t[0] === UI.tab)) UI.tab = "info";
   $("drawer").innerHTML = `<div class="dh" style="position:relative"><button class="x" id="dx" title="إغلاق (Esc)">✕</button>
     <div class="user"><div class="av" style="${avColor(p.u)}">${esc(initials(p.name || p.u))}</div><div style="min-width:0"><div class="n">${esc(p.name || p.u)}</div>
       <div class="u"><span class="ltr">@${esc(p.u)}</span>${p.online ? " · 🟢 داخل هلّق" : ""}</div></div></div>
-    <div class="tags">${stTag(p)} ${adm ? `<span class="tag s-admin">🛡️ مدير</span>` : crsTag(p.course)} ${p.until ? `<span class="tag" style="background:rgba(255,255,255,.12);color:#fff">📅 ${fmtD(p.until)}</span>` : ""}</div>
+    <div class="tags">${stTag(p)} ${isT(p) ? (p.course ? crsTag(p.course) : "") : adm ? `<span class="tag s-admin">🛡️ مدير</span>` : crsTag(p.course)} ${p.until ? `<span class="tag" style="background:rgba(255,255,255,.12);color:#fff">📅 ${fmtD(p.until)}</span>` : ""}</div>
     <div class="tabs">${tabs.map(([k, t]) => `<button data-t="${k}" class="${UI.tab === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
     <div class="db" id="db"></div>`;
   $("dx").onclick = closeDrawer;
@@ -665,6 +708,7 @@ function renderDrawer(p) {
   const db = $("db");
   if (UI.tab === "info") db.innerHTML = infoTab(p, other);
   if (UI.tab === "sub") db.innerHTML = subTab(p);
+  if (UI.tab === "stu") db.innerHTML = stuTab(p);
   if (UI.tab === "sec") db.innerHTML = secTab(p, other);
   if (UI.tab === "log") { db.innerHTML = `<div class="loading"><span class="spin"></span></div>`; logTab(p); }
   wireDrawer(p);
@@ -682,9 +726,11 @@ function infoTab(p, other) {
   return `<div class="box"><h3>نظرة سريعة</h3>${facts}</div>
   <div class="box"><h3>معلومات المستخدم</h3><div class="body" style="display:flex;flex-direction:column;gap:12px">
     <div class="row2"><div class="fld"><label for="iName">الاسم الكامل</label><input class="inp" id="iName" value="${esc(p.name || "")}" maxlength="80"></div>
-      ${p.role === "admin" ? `<div class="fld"><label>النوع</label><input class="inp" value="مدير" disabled></div>` : `<div class="fld"><label for="iCourse">الدورة</label>${courseSel("iCourse", p.course)}</div>`}</div>
+      ${isT(p) ? `<div class="fld"><label for="iCourse">الآلة اللي بيعلّمها</label>${courseSel("iCourse", p.course || "", true)}</div>`
+        : p.role === "admin" ? `<div class="fld"><label>النوع</label><input class="inp" value="مدير" disabled></div>` : `<div class="fld"><label for="iCourse">الدورة</label>${courseSel("iCourse", p.course)}</div>`}</div>
+    ${isStu(p) && TEACHERS().length ? `<div class="fld"><label>👨‍🏫 الأستاذ <span class="mut">(بيشوف هالطالب وبيتابعه)</span></label>${teacherChips("iTeach", p.teachers || [])}</div>` : ""}
     <div class="row2"><div class="fld"><label for="iPhone">تلفون الطالب</label><input class="inp ltr" id="iPhone" value="${esc(p.phone || "")}" inputmode="tel" placeholder="05X-XXXXXXX"></div>
-      <div class="fld"><label for="iPPhone">تلفون ولي الأمر</label><input class="inp ltr" id="iPPhone" value="${esc(p.parent_phone || "")}" inputmode="tel" placeholder="05X-XXXXXXX"></div></div>
+      ${isStu(p) ? `<div class="fld"><label for="iPPhone">تلفون ولي الأمر</label><input class="inp ltr" id="iPPhone" value="${esc(p.parent_phone || "")}" inputmode="tel" placeholder="05X-XXXXXXX"></div>` : "<div></div>"}</div>
     ${p.role !== "admin" ? `<div class="row3"><div class="fld"><label for="iPlan">نوع الاشتراك</label>${planSel("iPlan", p.plan)}</div>
       <div class="fld"><label for="iFee">المبلغ الشهري ₪</label><input class="inp num" id="iFee" value="${esc(p.fee ?? "")}" inputmode="decimal" placeholder="0"></div>
       <div class="fld"><label for="iStart">بداية الاشتراك</label><input class="inp" type="date" id="iStart" value="${esc(p.started || "")}"></div></div>` : ""}
@@ -721,8 +767,16 @@ function secTab(p, other) {
       <div class="fld"><label for="bReason">السبب (بيبيّن عندك بس)</label><input class="inp" id="bReason" maxlength="200" placeholder="مثلاً: ما دفع / ترك المعهد"></div>
       <div class="acts"><button class="btn danger" id="bDo">⛔ حظر الحساب</button></div>`
     : `<p style="margin:0 0 4px">انحظر ${p.blocked_at ? "بـ " + fmtDT(p.blocked_at) : ""}${p.block_reason ? " · السبب: <b>" + esc(p.block_reason) + "</b>" : ""}</p><div class="acts"><button class="btn pri" id="bUndo">✓ فك الحظر</button></div>`}</div>`}
-  ${p.role === "admin" ? "" : `<div class="box zone"><h3>🗑️ حذف نهائي</h3><p class="hint" style="margin:0">بينمحى الحساب والتدريب تبعه وما في رجعة. سجل الأحداث بيضل. <b>إذا مش متأكد — احظره بدل.</b></p>
+  ${isT(p) ? `<div class="box"><h3>🛡️ ترقية لمدير كامل</h3><p class="hint" style="margin:0">بيصير متلك: بيفتح حسابات، بيشوف كل الطلاب وصفحة المستخدمين. <b>ما في رجعة من هون</b> — حساب المدير محمي.</p>
+    <div class="acts"><button class="btn" id="promote">ترقية لمدير…</button></div></div>` : ""}
+  ${isFA(p) ? "" : `<div class="box zone"><h3>🗑️ حذف نهائي</h3><p class="hint" style="margin:0">بينمحى الحساب والتدريب تبعه وما في رجعة. سجل الأحداث بيضل. <b>إذا مش متأكد — احظره بدل.</b></p>
     <div class="acts"><button class="btn dangerf" id="delBtn">حذف الحساب…</button></div></div>`}`;
+}
+function stuTab(p) {
+  return `<div class="box"><h3>👨‍🏫 طلاب ${esc(p.name || p.u)} <small>بيشوفهم بصفحة «طلابي» وبيتابع تدريبهم</small></h3>
+    ${pickerHTML("tPick")}<div class="err" id="tErr"></div>
+    <div class="acts" style="margin-top:8px"><button class="btn pri" id="tSave">حفظ الطلاب</button></div></div>
+  <div class="box"><h3>شو بيقدر يعمل</h3>${PERMS}</div>`;
 }
 async function logTab(p) {
   try {
@@ -741,9 +795,10 @@ function wireDrawer(p) {
       const patch = { full_name: $("iName").value };
       if ($("iCourse")) patch.course = $("iCourse").value;
       const r1 = await rpc("mg_update", { p_user: p.id, p: patch }); if (!r1.ok) throw new Error(r1.msg);
-      const meta = { phone: $("iPhone").value, parent_phone: $("iPPhone").value, notes: $("iNotes").value };
+      const meta = { phone: $("iPhone").value, notes: $("iNotes").value }; if ($("iPPhone")) meta.parent_phone = $("iPPhone").value;
       if ($("iPlan")) Object.assign(meta, { plan: $("iPlan").value, fee: $("iFee").value.trim(), started: $("iStart").value });
       const r2 = await rpc("um_meta", { p_user: p.id, p: meta }); if (!r2.ok) throw new Error(r2.msg);
+      if ($("iTeach")) { const r3 = await rpc("um_student_teachers", { p_student: p.id, p_teachers: chipVals("iTeach") }); if (!r3.ok) throw new Error(r3.msg); }
       toast("انحفظ ✓"); await load(true);
     } catch (e) { $("iErr").textContent = e.message || "ما زبط"; } finally { if ($("iSave")) $("iSave").disabled = false; }
   });
@@ -769,6 +824,19 @@ function wireDrawer(p) {
     }, "تأكيد"));
     on("sRemind", () => sendWA(p.phone || p.parent_phone, remindMsg(p)));
   }
+  // طلاب الأستاذ
+  if ($("tPick")) {
+    const sel = new Set(p.students || []); wirePicker("tPick", sel);
+    on("tSave", async () => {
+      $("tSave").disabled = true; $("tErr").textContent = "";
+      try { const r = await rpc("um_teacher_students", { p_teacher: p.id, p_students: [...sel] }); if (!r.ok) throw new Error(r.msg); toast(`${p.name || p.u}: ${r.n} طالب ✓`); await load(true); }
+      catch (e) { $("tErr").textContent = e.message; if ($("tSave")) $("tSave").disabled = false; }
+    });
+  }
+  on("promote", () => confirmM(`ترقية ${p.name || p.u} لمدير كامل؟`, "بيصير عنده كل الصلاحيات متلك، وحسابه بيصير محمي (ما بينزل لأستاذ من الصفحة).", async () => {
+    try { const r = await rpc("um_set_teacher", { p_user: p.id, p_teacher: false }); if (!r.ok) throw new Error(r.msg); closeModal(); toast("صار مدير كامل"); await load(true); } catch (e) { toast(e.message, true); }
+  }, "ترقية"));
+  if ($("iTeach")) wireChips("iTeach");
   // الأمان
   on("pwGen", () => $("pw").value = genPw());
   on("pwSave", async () => {
@@ -812,52 +880,84 @@ function suggestUser(name) {
   return u;
 }
 $("addBtn").onclick = () => addModal();
-function addModal() {
-  const t = iso(today());
+function addModal(kind0) {
+  const t = iso(today()); let kind = kind0 || "student", months = 1, touched = false; const links = new Set();
+  const hasT = TEACHERS().length > 0;
   modal(`<h3>مستخدم جديد</h3><p class="d">بيقدر يدخل للبرنامج فوراً. بعد الحفظ بتطلعلك رسالة جاهزة للواتساب.</p><div class="body">
+    <div class="kind" id="nKind">
+      <button type="button" data-k="student"><b>🎓 طالب</b><small>بيشوف أغاني دورته</small></button>
+      <button type="button" data-k="teacher" class="k-teacher"><b>👨‍🏫 أستاذ</b><small>تعديل نوتات + متابعة طلابه</small></button>
+      <button type="button" data-k="admin" class="k-admin"><b>🛡️ مدير</b><small>كل الصلاحيات</small></button></div>
     <div class="fld"><label for="nName">الاسم الكامل *</label><input class="inp" id="nName" placeholder="مثلاً: محمد أحمد" maxlength="80"></div>
     <div class="row2"><div class="fld"><label for="nUser">اسم المستخدم (إنجليزي) *</label><input class="inp ltr" id="nUser" placeholder="mohammad.a" autocapitalize="none" spellcheck="false" maxlength="30"></div>
-      <div class="fld"><label for="nCourse">الدورة *</label>${courseSel("nCourse", UI.course || "أورغ")}</div></div>
+      <div class="fld" id="nCourseF"><label for="nCourse" id="nCourseL">الدورة *</label><span id="nCourseW"></span></div></div>
     <div class="fld"><label for="nPw">كلمة السر *</label><div class="pwrow"><input class="inp ltr" id="nPw" value="${genPw()}" autocomplete="off" spellcheck="false"><button class="btn icon" type="button" id="nGen" title="وحدة جديدة">🎲</button></div></div>
-    <div class="fld"><label>مدة الاشتراك</label><div class="chips" id="nChips">${[[1, "شهر"], [3, "3 شهور"], [6, "نص سنة"], [12, "سنة"], [0, "تاريخ آخر"]].map(([m, x]) => `<button type="button" data-m="${m}" class="${m === 1 ? "on" : ""}">${x}</button>`).join("")}</div></div>
-    <div class="row3"><div class="fld"><label for="nStart">من</label><input class="inp" type="date" id="nStart" value="${t}"></div>
-      <div class="fld"><label for="nUntil">لحد (תוקף)</label><input class="inp" type="date" id="nUntil" value="${addMonths(t, 1)}"></div>
-      <div class="fld"><label for="nFee">المبلغ الشهري ₪</label><input class="inp num" id="nFee" inputmode="decimal" placeholder="0"></div></div>
-    <div class="row2"><div class="fld"><label for="nPhone">تلفون الطالب</label><input class="inp ltr" id="nPhone" inputmode="tel" placeholder="05X-XXXXXXX"></div>
-      <div class="fld"><label for="nPPhone">تلفون ولي الأمر</label><input class="inp ltr" id="nPPhone" inputmode="tel" placeholder="05X-XXXXXXX"></div></div>
+    <div id="nStu" style="display:flex;flex-direction:column;gap:12px">
+      <div class="fld"><label>مدة الاشتراك</label><div class="chips" id="nChips">${[[1, "شهر"], [3, "3 شهور"], [6, "نص سنة"], [12, "سنة"], [0, "تاريخ آخر"]].map(([m, x]) => `<button type="button" data-m="${m}" class="${m === 1 ? "on" : ""}">${x}</button>`).join("")}</div></div>
+      <div class="row3"><div class="fld"><label for="nStart">من</label><input class="inp" type="date" id="nStart" value="${t}"></div>
+        <div class="fld"><label for="nUntil">لحد (תוקף)</label><input class="inp" type="date" id="nUntil" value="${addMonths(t, 1)}"></div>
+        <div class="fld"><label for="nFee">المبلغ الشهري ₪</label><input class="inp num" id="nFee" inputmode="decimal" placeholder="0"></div></div>
+      ${hasT ? `<div class="fld"><label>👨‍🏫 الأستاذ <span class="mut">(اختياري)</span></label>${teacherChips("nTeach", [])}</div>` : ""}
+    </div>
+    <div id="nTea" style="display:none;flex-direction:column;gap:10px">
+      <div class="fld"><label>طلابه <span class="mut">— بيشوف بس هدول وبيتابع تدريبهم (بتقدر تغيّر بعدين)</span></label>${pickerHTML("nPick")}</div>
+      <div class="box" style="padding:12px 14px">${PERMS}</div>
+    </div>
+    <div id="nAdm" class="prot" style="display:none">🛡️ <div><b>مدير = كل الصلاحيات</b>: البرنامج، كل الطلاب، فتح وحذف حسابات، والتقرير المالي. وحسابه محمي ما بينحذف من الصفحة. لا تعمله إلا لحدا بتثق فيه.</div></div>
+    <div class="row2"><div class="fld"><label for="nPhone" id="nPhoneL">تلفون الطالب</label><input class="inp ltr" id="nPhone" inputmode="tel" placeholder="05X-XXXXXXX"></div>
+      <div class="fld" id="nPPhoneF"><label for="nPPhone">تلفون ولي الأمر</label><input class="inp ltr" id="nPPhone" inputmode="tel" placeholder="05X-XXXXXXX"></div></div>
     <div class="fld"><label for="nNotes">ملاحظات</label><input class="inp" id="nNotes" maxlength="1000" placeholder="اختياري"></div>
-    <details class="adv"><summary>متقدّم: نوع الحساب</summary><div class="fld" style="margin-top:8px"><select class="inp" id="nRole"><option value="student">طالب</option><option value="admin">مدير — كل الصلاحيات (البرنامج + هالصفحة)</option></select>
-      <div class="hint">حساب مدير بيقدر يشوف ويعدّل كل إشي. لا تعمله إلا لحدا بتثق فيه.</div></div></details>
     <div class="err" id="nErr"></div></div>
     <div class="mf"><button class="btn" data-x>إلغاء</button><button class="btn gold" id="nSave">＋ افتح الحساب</button></div>`);
-  let months = 1, touched = false;
+  if (hasT) wireChips("nTeach");
+  wirePicker("nPick", links);
+  const setKind = k => {
+    kind = k; const cv = $("nCourse")?.value;
+    $("nKind").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+    $("nStu").style.display = k === "student" ? "flex" : "none";
+    $("nTea").style.display = k === "teacher" ? "flex" : "none";
+    $("nAdm").style.display = k === "admin" ? "flex" : "none";
+    $("nCourseF").style.visibility = k === "admin" ? "hidden" : "";
+    $("nCourseL").textContent = k === "teacher" ? "الآلة اللي بيعلّمها" : "الدورة *";
+    $("nCourseW").innerHTML = courseSel("nCourse", k === "teacher" ? (cv || "") : (cv || UI.course || "أورغ"), k === "teacher");
+    $("nPPhoneF").style.visibility = k === "student" ? "" : "hidden";
+    $("nPhoneL").textContent = k === "student" ? "تلفون الطالب" : "تلفون";
+    $("nSave").textContent = k === "teacher" ? "＋ افتح حساب أستاذ" : k === "admin" ? "＋ افتح حساب مدير" : "＋ افتح الحساب";
+    $("nSave").className = "btn " + (k === "admin" ? "pri" : "gold");
+  };
+  $("nKind").querySelectorAll("button").forEach(b => b.onclick = () => setKind(b.dataset.k));
+  setKind(kind);
   $("nGen").onclick = () => $("nPw").value = genPw();
   $("nName").oninput = () => { if (!touched) $("nUser").value = suggestUser($("nName").value); };
   $("nUser").oninput = () => { touched = true; $("nUser").value = $("nUser").value.toLowerCase().replace(/[^a-z0-9._-]/g, ""); };
   const recalc = () => { if (months) $("nUntil").value = addMonths($("nStart").value || t, months); };
   $("nChips").querySelectorAll("button").forEach(b => b.onclick = () => { months = +b.dataset.m; $("nChips").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); if (months) recalc(); else $("nUntil").focus(); });
   $("nStart").onchange = recalc; $("nUntil").onchange = () => { months = 0; $("nChips").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.m === "0")); };
-  $("nRole").onchange = () => { const a = $("nRole").value === "admin"; $("nCourse").disabled = a; };
   $("nSave").onclick = async () => {
-    const name = $("nName").value.trim(), u = $("nUser").value.trim(), pw = $("nPw").value.trim(), role = $("nRole").value, fee = $("nFee").value.trim();
+    const name = $("nName").value.trim(), u = $("nUser").value.trim(), pw = $("nPw").value.trim(), fee = $("nFee").value.trim(), stu = kind === "student";
     const E = m => { $("nErr").textContent = m; };
     if (!name) return E("اكتب الاسم");
     if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(u)) return E("اسم المستخدم: 3 حروف إنجليزي أو أكثر، بدون فراغات");
     if (ALL.some(p => p.u === u)) return E("اسم المستخدم موجود");
     if (pw.length < 8) return E("كلمة السر 8 حروف أو أكثر");
-    if (fee && !/^\d+(\.\d{1,2})?$/.test(fee)) return E("المبلغ لازم يكون رقم");
-    const until = role === "admin" ? null : ($("nUntil").value || null);
+    if (stu && fee && !/^\d+(\.\d{1,2})?$/.test(fee)) return E("المبلغ لازم يكون رقم");
+    const until = stu ? ($("nUntil").value || null) : null;
     if (until && until < $("nStart").value) return E("تاريخ الانتهاء قبل البداية");
+    if (kind === "teacher" && !links.size && !confirm("ما اخترت طلاب للأستاذ. بتقدر تضيفهم بعدين. نكمّل؟")) return;
+    if (kind === "admin" && !confirm("متأكد؟ حساب مدير بياخد كل الصلاحيات ومحمي من الحذف.")) return;
     $("nSave").disabled = true; E("");
     try {
-      const r = await rpc("mg_create", { p_username: u, p_password: pw, p_full_name: name, p_course: role === "admin" ? "" : $("nCourse").value, p_until: until, p_role: role });
+      const r = await rpc("um_create", { p_username: u, p_password: pw, p_full_name: name, p_course: kind === "admin" ? "" : ($("nCourse").value || ""),
+        p_until: until, p_kind: kind, p_links: kind === "teacher" ? [...links] : stu ? chipVals("nTeach") : [] });
       if (!r.ok) { $("nSave").disabled = false; return E(r.msg || "ما زبط"); }
       const id = r.id;
-      await rpc("um_meta", { p_user: id, p: { phone: $("nPhone").value, parent_phone: $("nPPhone").value, notes: $("nNotes").value, fee, started: $("nStart").value, plan: planFor(months) } }).catch(() => {});
-      if (role !== "admin") { const mm = months || 1; await rpc("um_renew", { p_user: id, p_until: until, p_amount: fee ? Math.round(+fee * mm) : null, p_note: "اشتراك جديد" }).catch(() => {}); }
+      const meta = { phone: $("nPhone").value, notes: $("nNotes").value };
+      if (stu) Object.assign(meta, { parent_phone: $("nPPhone").value, fee, started: $("nStart").value, plan: planFor(months) });
+      await rpc("um_meta", { p_user: id, p: meta }).catch(() => {});
+      if (stu) { const mm = months || 1; await rpc("um_renew", { p_user: id, p_until: until, p_amount: fee ? Math.round(+fee * mm) : null, p_note: "اشتراك جديد" }).catch(() => {}); }
       await load(true);
-      const p = ALL.find(x => x.id === id) || { u, name, course: $("nCourse").value, until, phone: $("nPhone").value, parent_phone: $("nPPhone").value };
-      showCred("انفتح الحساب ✓", p, pw, true);
+      const p = ALL.find(x => x.id === id) || { u, name, course: $("nCourse")?.value, until, phone: $("nPhone").value, role: stu ? "student" : "admin", teacher: kind === "teacher", students: [...links] };
+      showCred(kind === "teacher" ? "انفتح حساب الأستاذ ✓" : "انفتح الحساب ✓", p, pw, true);
     } catch (e) { E("ما زبط: " + e.message); $("nSave").disabled = false; }
   };
   $("nName").focus();
@@ -867,6 +967,9 @@ const planFor = m => ({ 1: "شهري", 3: "3 شهور", 6: "نصف سنة", 12: 
 /* ---------------- رسائل وواتساب ---------------- */
 const appUrl = () => location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
 function credMsg(p, pw) {
+  if (isT(p)) return `أهلاً أستاذ ${p.name || p.u} 👋\nحسابك كأستاذ ببرنامج عجم للموسيقى جاهز:\n\n🎹 البرنامج (تعديل النوتات والأغاني): ${appUrl()}\n📊 متابعة طلابك: ${appUrl()}manage.html\n👤 اسم المستخدم: ${p.u}\n🔑 كلمة السر: ${pw}`
+    + `\n\nطلابك بالبرنامج: ${(p.students || []).length} طالب.\nلا تعطي كلمة السر لحدا.\nمعهد عجم للموسيقى 🎶`;
+  if (p.role === "admin") return `أهلاً ${p.name || p.u} 👋\nحساب الإدارة ببرنامج عجم جاهز:\n\n🎹 ${appUrl()}\n👥 المستخدمين: ${appUrl()}users.html\n👤 اسم المستخدم: ${p.u}\n🔑 كلمة السر: ${pw}\n\nلا تعطي كلمة السر لحدا.`;
   return `أهلاً ${p.name || p.u} 👋\nحسابك ببرنامج عجم للموسيقى جاهز:\n\n🔗 ${appUrl()}\n👤 اسم المستخدم: ${p.u}\n🔑 كلمة السر: ${pw}`
     + (p.course ? `\n🎼 الدورة: ${p.course}` : "") + (p.until ? `\n📅 الاشتراك ساري لحد: ${fmtD(p.until)}` : "")
     + `\n\nلا تعطي كلمة السر لحدا. البرنامج بيشتغل على جهازين بالأكثر.\nمعهد عجم للموسيقى 🎶`;
@@ -890,9 +993,9 @@ function showCred(title, p, pw, isNew) {
 /* ---------------- تصدير ---------------- */
 $("csv").onclick = () => exportCSV(filtered());
 function exportCSV(L) {
-  const H = ["الاسم", "اسم المستخدم", "الدورة", "الحالة", "ساري لحد", "باقي (أيام)", "بداية", "نوع الاشتراك", "مبلغ شهري", "مجموع الدفعات", "تلفون", "تلفون ولي الأمر", "آخر دخول", "أجهزة", "سبب الحظر", "ملاحظات"];
+  const H = ["الاسم", "اسم المستخدم", "الدورة", "الأستاذ", "الحالة", "ساري لحد", "باقي (أيام)", "بداية", "نوع الاشتراك", "مبلغ شهري", "مجموع الدفعات", "تلفون", "تلفون ولي الأمر", "آخر دخول", "أجهزة", "سبب الحظر", "ملاحظات"];
   const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const rows = L.map(p => [p.name, p.u, p.role === "admin" ? "إدارة" : p.course, ST[stOf(p)].t, p.until ? fmtD(p.until) : "", p.until ? dDays(p.until) : "", p.started ? fmtD(p.started) : "", p.plan, p.fee, p.paid, p.phone, p.parent_phone, p.last_login ? fmtDT(p.last_login) : "", p.devices, p.block_reason, p.notes]);
+  const rows = L.map(p => [p.name, p.u, isT(p) ? "أستاذ" : p.role === "admin" ? "إدارة" : p.course, isT(p) ? (p.students || []).length + " طالب" : tNames(p).join(" / "), ST[stOf(p)].t, p.until ? fmtD(p.until) : "", p.until ? dDays(p.until) : "", p.started ? fmtD(p.started) : "", p.plan, p.fee, p.paid, p.phone, p.parent_phone, p.last_login ? fmtDT(p.last_login) : "", p.devices, p.block_reason, p.notes]);
   const csv = "﻿" + [H, ...rows].map(r => r.map(q).join(",")).join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   a.download = "AJAM-users-" + iso(today()) + (UI.course ? "-" + UI.course : "") + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -902,7 +1005,39 @@ function exportCSV(L) {
 /* ---------------- أدوات ---------------- */
 function genPw() { const A = "abcdefghjkmnpqrstuvwxyz", D = "23456789"; const r = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
   let s = ""; for (let i = 0; i < 5; i++) s += A[r(A.length)]; s = s[0].toUpperCase() + s.slice(1); for (let i = 0; i < 4; i++) s += D[r(D.length)]; return s; }
-const courseSel = (id, v) => `<select class="inp" id="${id}">${COURSES.map(c => `<option value="${esc(c.k)}" ${c.k === v ? "selected" : ""}>${c.ic} ${esc(c.k)}</option>`).join("")}</select>`;
+const PERMS = `<ul class="perm">
+  <li>✅ أدوات المعلّم بالبرنامج: تعديل نوتات، أغاني، تمارين</li><li>✅ ينشر أغاني لدورات وللطلاب</li>
+  <li>✅ صفحة «طلابي»: تدريب طلابه ووين علقوا</li><li>✅ يختار شو بيبيّن عند طلابه</li>
+  <li>❌ يفتح أو يحذف حسابات</li><li>❌ كلمات سر، اشتراكات، حظر</li>
+  <li>❌ يشوف طلاب مش إله</li><li>❌ صفحة المستخدمين والتقرير المالي</li></ul>`;
+function pickerHTML(id) {
+  return `<div class="picker" id="${id}"><div class="ph"><input class="inp" data-q placeholder="بحث طالب…" autocomplete="off">
+    <select class="inp" data-c style="flex:0 0 auto;width:auto"><option value="">كل الدورات</option>${COURSES.map(c => `<option value="${esc(c.k)}">${c.ic} ${esc(c.k)}</option>`).join("")}</select>
+    <button type="button" class="btn sm ghost" data-only>المحددين بس</button></div><div class="pl" data-l></div><div class="pf" data-f></div></div>`;
+}
+function wirePicker(id, sel) {
+  const el = $(id), qi = el.querySelector("[data-q]"), ci = el.querySelector("[data-c]"), ob = el.querySelector("[data-only]"); let only = false;
+  const foot = () => el.querySelector("[data-f]").textContent = sel.size ? `${sel.size} طالب محدد` : "ما في طلاب محددين";
+  const draw = () => {
+    const q = qi.value.trim().toLowerCase(), c = ci.value;
+    const L = ALL.filter(isStu).filter(p => (!c || p.course === c) && (!only || sel.has(p.id)) && (!q || [p.name, p.u].join(" ").toLowerCase().includes(q)))
+      .sort((a, b) => (a.name || a.u).localeCompare(b.name || b.u, "ar"));
+    const G = {}; L.forEach(p => (G[p.course || "—"] = G[p.course || "—"] || []).push(p));
+    const order = [...COURSES.map(x => x.k), "—"].filter(k => G[k]);
+    el.querySelector("[data-l]").innerHTML = order.map(k => `<div class="grp"><span>${CM[k]?.ic || ""} ${k === "—" ? "بدون دورة" : esc(k)} · ${G[k].length}</span><button type="button" data-all="${esc(k)}">${G[k].every(p => sel.has(p.id)) ? "شيل الكل" : "اختار الكل"}</button></div>`
+      + G[k].map(p => `<label><input type="checkbox" class="chk" data-id="${p.id}" ${sel.has(p.id) ? "checked" : ""}>${esc(p.name || p.u)}${stOf(p) === "blocked" || stOf(p) === "expired" ? ` <span class="tag s-${stOf(p)}" style="height:20px">${ST[stOf(p)].t}</span>` : ""}<span class="u ltr">@${esc(p.u)}</span></label>`).join("")).join("")
+      || `<div class="empty" style="padding:24px">ما في طلاب</div>`;
+    el.querySelectorAll("[data-all]").forEach(b => b.onclick = () => { const g = G[b.dataset.all], all = g.every(p => sel.has(p.id)); g.forEach(p => all ? sel.delete(p.id) : sel.add(p.id)); draw(); });
+    foot();
+  };
+  el.querySelector("[data-l]").onchange = e => { const id2 = e.target.dataset.id; if (!id2) return; e.target.checked ? sel.add(id2) : sel.delete(id2); foot(); };
+  qi.oninput = draw; ci.onchange = draw; ob.onclick = () => { only = !only; ob.classList.toggle("on", only); ob.textContent = only ? "الكل" : "المحددين بس"; draw(); };
+  draw();
+}
+const teacherChips = (id, sel) => `<div class="tchips" id="${id}">${TEACHERS().map(t => `<button type="button" data-id="${t.id}" class="${sel.includes(t.id) ? "on" : ""}">👨‍🏫 ${esc(t.name || t.u)}</button>`).join("")}</div>`;
+const wireChips = id => $(id).querySelectorAll("button").forEach(b => b.onclick = () => b.classList.toggle("on"));
+const chipVals = id => $(id) ? [...$(id).querySelectorAll("button.on")].map(b => b.dataset.id) : [];
+const courseSel = (id, v, none) => `<select class="inp" id="${id}">${none ? `<option value="">—</option>` : ""}${COURSES.map(c => `<option value="${esc(c.k)}" ${c.k === v ? "selected" : ""}>${c.ic} ${esc(c.k)}</option>`).join("")}</select>`;
 const PLANS = ["شهري", "3 شهور", "نصف سنة", "سنة", "خاص"];
 const planSel = (id, v) => `<select class="inp" id="${id}"><option value="">—</option>${[...new Set([...PLANS, ...(v ? [v] : [])])].map(x => `<option ${x === v ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`;
 function modal(html) { $("mcard").innerHTML = html; $("modal").hidden = false; $("mcard").querySelectorAll("[data-x]").forEach(b => b.onclick = closeModal); const f = $("mcard").querySelector("input:not([disabled]),select,textarea"); f && setTimeout(() => f.focus(), 30); }
