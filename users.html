@@ -344,6 +344,7 @@ const COURSES = [
   { k: "عود",   ic: "🪕", c: "#be185d", b: "#fce7f1" }
 ];
 const CM = Object.fromEntries(COURSES.map(c => [c.k, c]));
+const DRUM_COURSE = { k: "طبلة", ic: "🥁", c: "#b91c1c", b: "#fde8e8" };   // v1.65: shows once 13_darbuka_course.sql ran
 const ST = {
   ok:      { t: "فعّال",          c: "var(--ok)" },
   soon:    { t: "بينتهي قريب",    c: "var(--warn)" },
@@ -492,6 +493,7 @@ function logout(msg) {
 $("logout").onclick = () => logout();
 async function enter() {
   show("app"); await load();
+  try { if (!CM[DRUM_COURSE.k] && await fetch(C.url+"/rest/v1/songs?select=darbuka&limit=1",{headers:{apikey:C.key,Authorization:"Bearer "+(S?.at || C.key)}}).then(r=>r.ok).catch(()=>false)) { COURSES.push(DRUM_COURSE); CM[DRUM_COURSE.k] = DRUM_COURSE; render(); } } catch (e) {}
   ME = ALL.find(p => p.me) || null;
   if (!ME && !$("sqlBanner").hidden && await rpc("mg_ok").catch(() => false) === true) ME = { u: S.u, name: S.u, role: "admin", me: true };
   $("meAv").textContent = initials(ME?.name || ME?.u); $("meName").textContent = ME?.name || ME?.u || "";

@@ -357,7 +357,7 @@ const SB={"url": "https://cjmjhhpfjfooyuzrymec.supabase.co", "key": "sb_publisha
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const COURSES=["أورغ","كمان","جيتار","قانون","عود"];
-const CCOL={"أورغ":"#b8862b","كمان":"#8e3b46","جيتار":"#2f6fb5","قانون":"#1f8a52","عود":"#6d4fc2"};
+const CCOL={"أورغ":"#b8862b","كمان":"#8e3b46","جيتار":"#2f6fb5","قانون":"#1f8a52","عود":"#6d4fc2","طبلة":"#c0392b"};
 let S=null, DAYS=30, DATA=null, SORT={k:"open",asc:false}, F={q:"",course:"",state:""};
 
 /* ---------- auth ---------- */
@@ -413,7 +413,9 @@ function genPw(){ const a="abcdefghjkmnpqrstuvwxyz", d="23456789"; let s=""; con
 
 /* ---------- load + render ---------- */
 const topH=()=>document.documentElement.style.setProperty("--topH",document.querySelector(".top").offsetHeight+"px"); addEventListener("resize",topH);
-async function enter(){ $("vLogin").hidden=true; $("vApp").hidden=false; topH(); $("who").textContent=S.u; await load(); try{ if(sessionStorage.getItem("ajam.manage.tab")==="sg") setTab("sg"); }catch(e){} }
+async function enter(){ $("vLogin").hidden=true; $("vApp").hidden=false; topH(); $("who").textContent=S.u;
+  try{ if(!COURSES.includes("طبلة")&&await fetch(SB.url+"/rest/v1/songs?select=darbuka&limit=1",{headers:{apikey:SB.key,Authorization:"Bearer "+S.at}}).then(r=>r.ok).catch(()=>false)) COURSES.push("طبلة"); }catch(e){}
+  await load(); try{ if(sessionStorage.getItem("ajam.manage.tab")==="sg") setTab("sg"); }catch(e){} }
 async function load(){
   document.body.classList.add("loading");
   try{ const j=await rpc("mg_overview",{p_days:DAYS}); if(!j||!j.ok) throw new Error("data"); DATA=j.students; render(); }
@@ -627,7 +629,7 @@ $("addBtn").onclick=()=>{
 
 /* ---------- v1.33: songs tab — numbered list, who sees each song ---------- */
 let SONGS=null, SF={q:"",c:"",k:"song"}, curSong=null;
-const KINDS=[["song","أغاني","أغنية"],["ex","تمارين","تمرين"],["beg","مبتدئين","مبتدئين"]], KN=k=>(KINDS.find(x=>x[0]===k)||KINDS[0])[2];
+const KINDS=[["song","أغاني","أغنية"],["ex","تمارين","تمرين"],["beg","مبتدئين","مبتدئين"],["drum","إيقاعات","إيقاع"]], KN=k=>(KINDS.find(x=>x[0]===k)||KINDS[0])[2];
 const chip=c=>`<span class="cc2" style="background:${CCOL[c]||"#999"}">${esc(c)}</span>`;
 function setTab(t){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
@@ -662,7 +664,7 @@ async function openSong(id){
   cur=null; curSong=id; const dr=$("drawer"); dr.innerHTML='<div class="empty">جاري التحميل…</div>'; dr.classList.add("on"); $("scrim").classList.add("on");
   let j; try{ j=await rpc("mg_song_access",{p_song:id}); }catch(e){ dr.innerHTML='<div class="empty">ما زبط التحميل</div>'; return; }
   if(!j||!j.ok||curSong!==id) return;
-  const s=j.song, ST=j.students, key={"أورغ":"organ","كمان":"violin","جيتار":"guitar","قانون":"qanun","عود":"oud"};
+  const s=j.song, ST=j.students, key={"أورغ":"organ","كمان":"violin","جيتار":"guitar","قانون":"qanun","عود":"oud","طبلة":"darbuka"};
   const flags={}; COURSES.forEach(c=>flags[c]=!!s[key[c]]); const flags0=JSON.stringify(flags);
   const want={};   // user_id -> bool (changed by hand)
   const base=x=>x.mode==="course"?!!flags[x.course]:x.sees;
@@ -705,7 +707,7 @@ async function songsBox(p){
   const S=j.songs, my=j.course||p.course||"", init=j.mode;
   let mode=init; const sel=new Set(S.filter(x=>init==="pick"?x.pick:x.course).map(x=>x.id));
   const key=()=>mode+"|"+(mode==="pick"?[...sel].sort().join(","):""), orig=key();
-  const KS=[["song","أغاني"],["ex","تمارين"],["beg","مبتدئين"]]; let K="song";
+  const KS=[["song","أغاني"],["ex","تمارين"],["beg","مبتدئين"],["drum","إيقاعات"]]; let K="song";
   const groupsOf=()=>{ const SK=S.filter(x=>(x.k||"song")===K); const g=[my,...COURSES.filter(c=>c!==my)].filter(Boolean).map(c=>({c,list:SK.filter(x=>x.c.includes(c))}));
     const none=SK.filter(x=>!x.c.length); if(none.length) g.push({c:"",list:none}); return g; };
   const open=new Set([my||(groups[0]&&groups[0].c)]);
